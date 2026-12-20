@@ -1146,7 +1146,8 @@ async function main() {
   }
 
   // 2. Seed one demo admin per role
-  const passwordHash = await bcrypt.hash("Rooted2026!", 10);
+  // On the public site set ADMIN_PASSWORD in the hosting settings; locally the demo password is used.
+  const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD || "Rooted2026!", 10);
   const demoAdmins = [
     {
       adminCode: "ADM-0001",
@@ -1348,7 +1349,7 @@ async function main() {
     console.log(`Skipped volunteer apps (${existingApps} already present).`);
   }
 
-  console.log("Done! Demo admin logins all use password: Rooted2026!");
+  console.log(process.env.ADMIN_PASSWORD ? "Done! Admin logins use the ADMIN_PASSWORD value." : "Done! Demo admin logins all use password: Rooted2026!");
 }
 
 main()
