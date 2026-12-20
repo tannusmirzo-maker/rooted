@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Warm botanical illustration of trees in a Tashkent park with a tree passport tag">
+  <rect width="640" height="480" rx="20" fill="#e3ede6"/>
+  <circle cx="515" cy="96" r="54" fill="#f4ecdd"/>
+  <!-- Distant gentle hills -->
+  <path d="M0 360 Q140 286 300 330 T640 296 L640 480 L0 480 Z" fill="#c7dac8"/>
+  <path d="M0 385 Q220 338 420 374 T640 356 L640 480 L0 480 Z" fill="#e6dcc6"/>
+  <!-- Aryk irrigation stream -->
+  <path d="M0 432 Q190 392 380 426 T640 408" stroke="#2a9d8f" stroke-width="18" fill="none" opacity="0.5"/>
+  <path d="M0 432 Q190 392 380 426 T640 408" stroke="#f4ecdd" stroke-width="2.5" stroke-dasharray="16 18" fill="none" opacity="0.75"/>
+  <!-- Left background juniper -->
+  <path d="M126 392 L130 330 L144 330 L148 392 Z" fill="#7c5b48"/>
+  <polygon points="137,198 88,334 186,334" fill="#2d5f4a"/>
+  <polygon points="137,240 80,350 194,350" fill="#1e4636"/>
+  <!-- Right background mulberry -->
+  <path d="M492 388 L496 310 L516 310 L520 388 Z" fill="#735b46"/>
+  <circle cx="506" cy="264" r="68" fill="#3a7459"/>
+  <circle cx="476" cy="278" r="44" fill="#2d5f4a"/>
+  <circle cx="534" cy="272" r="46" fill="#1e4636"/>
+  <!-- Main hero chinar tree -->
+  <ellipse cx="316" cy="396" rx="105" ry="14" fill="#1e4636" opacity="0.16"/>
+  <path d="M292 396 Q298 310 296 228 L338 228 Q336 312 344 396 Z" fill="#7a6c58"/>
+  <path d="M306 258 Q315 280 310 308" stroke="#f4ecdd" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M328 310 Q334 336 330 364" stroke="#e6dcc6" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <circle cx="238" cy="212" r="76" fill="#2d5f4a"/>
+  <circle cx="394" cy="206" r="74" fill="#2d5f4a"/>
+  <circle cx="316" cy="158" r="92" fill="#1e4636"/>
+  <circle cx="272" cy="178" r="60" fill="#3a7459"/>
+  <circle cx="364" cy="174" r="56" fill="#3a7459"/>
+  <circle cx="316" cy="128" r="44" fill="#2a9d8f" opacity="0.32"/>
+  <!-- Stylized hanging tree passport tag -->
+  <g transform="translate(352, 266) rotate(8)">
+    <line x1="-18" y1="14" x2="6" y2="10" stroke="#1e4636" stroke-width="3"/>
+    <rect x="0" y="0" width="96" height="118" rx="10" fill="#f4ecdd" stroke="#1e4636" stroke-width="3"/>
+    <circle cx="14" cy="14" r="4" fill="#e6dcc6" stroke="#1e4636" stroke-width="2"/>
+    <rect x="14" y="28" width="68" height="8" rx="3" fill="#b85c38"/>
+    <rect x="14" y="44" width="52" height="6" rx="3" fill="#1e4636"/>
+    <rect x="14" y="56" width="64" height="5" rx="2.5" fill="#516159" opacity="0.6"/>
+    <rect x="26" y="70" width="44" height="36" rx="4" fill="#1e4636"/>
+    <rect x="31" y="75" width="12" height="12" fill="#f4ecdd"/>
+    <rect x="53" y="75" width="12" height="12" fill="#f4ecdd"/>
+    <rect x="31" y="92" width="12" height="10" fill="#f4ecdd"/>
+    <rect x="49" y="92" width="6" height="10" fill="#f4ecdd"/>
+    <rect x="59" y="92" width="6" height="4" fill="#f4ecdd"/>
+  </g>
+</svg>

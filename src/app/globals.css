@@ -1,0 +1,111 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #f4ecdd;
+    color: #22302a;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-lato), system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    background-color: #f4ecdd;
+    color: #22302a;
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-playfair), Georgia, Cambria, serif;
+    color: #1e4636;
+  }
+
+  /* Clear keyboard focus rings for accessibility */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #2a9d8f;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .paper-card {
+    @apply bg-[#fbf7f0] border border-sand-dark rounded-2xl shadow-paper;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-base font-bold text-cream transition hover:bg-forest-light disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-forest bg-[#fbf7f0] px-5 py-3 text-base font-bold text-forest transition hover:bg-mint disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta px-5 py-3 text-base font-bold text-cream transition hover:bg-terracotta-dark disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .field-label {
+    @apply block text-sm font-bold text-forest mb-1.5;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-sand-dark bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30;
+  }
+}
+
+/* Leaflet popups styled in Rooted's warm palette */
+.leaflet-container {
+  font-family: var(--font-lato), system-ui, sans-serif;
+  background-color: #e3ede6;
+  z-index: 1;
+}
+
+.rooted-popup .leaflet-popup-content-wrapper {
+  background-color: #fbf7f0;
+  color: #22302a;
+  border: 1.5px solid #d4c7a9;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(30, 70, 54, 0.16);
+  padding: 0;
+  overflow: hidden;
+}
+
+.rooted-popup .leaflet-popup-content {
+  margin: 0;
+  width: 260px !important;
+}
+
+.rooted-popup .leaflet-popup-tip {
+  background-color: #fbf7f0;
+}
+
+/* Print view: show only the printable tree tag cleanly */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-tag-only {
+    border: 3px solid #1e4636 !important;
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    max-width: 420px !important;
+    page-break-inside: avoid;
+  }
+}

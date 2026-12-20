@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Illustration representing a dead or removed tree record">
+  <rect width="640" height="420" fill="#e6dcc6"/>
+  <rect x="0" y="328" width="640" height="92" fill="#d4c7a9"/>
+  <path d="M0 328 Q200 296 400 320 T640 306 L640 330 L0 330 Z" fill="#cec0a1"/>
+  <!-- Quiet dry branches / stump record -->
+  <path d="M278 340 Q296 292 294 256 L346 256 Q344 294 362 340 Z" fill="#786c60"/>
+  <ellipse cx="320" cy="256" rx="26" ry="8" fill="#c7b89c" stroke="#786c60" stroke-width="2"/>
+  <ellipse cx="320" cy="256" rx="14" ry="4" fill="none" stroke="#9b8d79" stroke-width="1.5"/>
+  <!-- Tiny sprout beside record -->
+  <path d="M402 340 Q404 316 406 300" stroke="#2d5f4a" stroke-width="3" fill="none"/>
+  <ellipse cx="394" cy="306" rx="12" ry="6" transform="rotate(-25 394 306)" fill="#2a9d8f"/>
+  <ellipse cx="416" cy="302" rx="11" ry="6" transform="rotate(20 416 302)" fill="#2d5f4a"/>
+  <rect x="20" y="20" width="236" height="44" rx="8" fill="#f4ecdd" stroke="#786c60"/>
+  <text x="34" y="40" font-family="Georgia, serif" font-size="14" fill="#516159">Historical Record</text>
+  <text x="34" y="55" font-family="sans-serif" font-size="11" fill="#516159">Demo illustration · Lost tree site</text>
+</svg>
