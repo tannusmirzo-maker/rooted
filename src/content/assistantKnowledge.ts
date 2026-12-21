@@ -44,10 +44,10 @@ export const assistantEntries: AssistantEntry[] = [
   {
     id: "scale",
     question: { en: "There are billions of trees. How can you scale?", ru: "Деревьев миллиарды. Как вы масштабируетесь?" },
-    keywords: ["billion", "million", "scale", "scaling", "every", "world", "миллиард", "миллион", "масштаб", "весь", "мир", "milliard", "million", "hamma", "dunyo"],
+    keywords: ["in the world", "в мире", "billion", "million", "scale", "scaling", "every", "world", "миллиард", "миллион", "масштаб", "весь", "мир", "milliard", "million", "hamma", "dunyo"],
     answer: {
-      en: "We don't try to register every tree on Earth by hand. Trees that are already mapped come automatically from OpenStreetMap, an open world database with millions of trees, and appear on our map as grey 'known' dots. Our team only registers NEW trees: ones we plant or restore and start monitoring. When a volunteer adds a tree, the system automatically checks if it already exists nearby. One volunteer can register a tree in under a minute from a phone, with GPS filled in automatically, so the work grows with the number of volunteers, schools and mahallas, not with the number of admins.",
-      ru: "Мы не пытаемся вручную занести все деревья планеты. Уже известные деревья автоматически подтягиваются из OpenStreetMap — открытой мировой базы, где отмечены миллионы деревьев, и показываются на нашей карте серыми точками. Наша команда регистрирует только НОВЫЕ деревья: те, что мы сажаем или восстанавливаем и берём под наблюдение. Когда волонтёр добавляет дерево, система сама проверяет, нет ли его уже рядом. Один волонтёр регистрирует дерево с телефона меньше чем за минуту, GPS подставляется сам, поэтому работа растёт вместе с числом волонтёров, школ и махаллей, а не админов.",
+      en: "We don't try to register every tree on Earth by hand. Trees that are already mapped come automatically from OpenStreetMap, an open world database with millions of trees (almost 7,000 in Tashkent alone), and appear on our map as grey 'known' dots. A satellite layer shows tree cover across the whole planet, covering the roughly three trillion trees on Earth at forest level. Our team only registers NEW trees: ones we plant or restore and start monitoring. When a volunteer adds a tree, the system automatically checks if it already exists nearby. One volunteer can register a tree in under a minute from a phone, with GPS filled in automatically, so the work grows with the number of volunteers, schools and mahallas, not with the number of admins.",
+      ru: "Мы не пытаемся вручную занести все деревья планеты. Уже известные деревья автоматически подтягиваются из OpenStreetMap — открытой мировой базы, где отмечены миллионы деревьев (почти 7 000 только в Ташкенте), и показываются на нашей карте серыми точками. Спутниковый слой показывает лесной покров всей планеты, где растут около трёх триллионов деревьев. Наша команда регистрирует только НОВЫЕ деревья: те, что мы сажаем или восстанавливаем и берём под наблюдение. Когда волонтёр добавляет дерево, система сама проверяет, нет ли его уже рядом. Один волонтёр регистрирует дерево с телефона меньше чем за минуту, GPS подставляется сам, поэтому работа растёт вместе с числом волонтёров, школ и махаллей, а не админов.",
     },
   },
   {
@@ -91,8 +91,8 @@ export const assistantEntries: AssistantEntry[] = [
     question: { en: "What is automated in Rooted?", ru: "Что в Rooted автоматизировано?" },
     keywords: ["automat", "automatic", "auto", "manual", "ai", "smart", "автомат", "авто", "вручную", "умн", "ии", "avtomat"],
     answer: {
-      en: "Quite a lot: tree IDs are generated automatically and never reused; QR codes are created for every passport; GPS is filled in from the phone; the health grade is calculated from the checklist; duplicates are detected automatically within 5 meters; already-known trees are pulled from OpenStreetMap; trees with poor health or 60+ days without a check-up are flagged; and survival statistics and charts update live.",
-      ru: "Многое: ID деревьев генерируются автоматически и никогда не повторяются; QR-код создаётся для каждого паспорта; GPS подставляется с телефона; оценка здоровья считается по чек-листу; дубликаты в радиусе 5 метров определяются автоматически; уже известные деревья подтягиваются из OpenStreetMap; деревья в плохом состоянии или без проверки 60+ дней отмечаются сами; статистика выживаемости и графики обновляются в реальном времени.",
+      en: "Quite a lot: tree IDs are generated automatically and never reused; QR codes are created for every passport; GPS is filled in from the phone; the health grade is calculated from the checklist; duplicates are detected automatically within 5 meters; already-known trees are pulled from OpenStreetMap; trees with poor health or 60+ days without a check-up are flagged; a watering list is built automatically from water-stress reports; and survival statistics and charts update live.",
+      ru: "Многое: ID деревьев генерируются автоматически и никогда не повторяются; QR-код создаётся для каждого паспорта; GPS подставляется с телефона; оценка здоровья считается по чек-листу; дубликаты в радиусе 5 метров определяются автоматически; уже известные деревья подтягиваются из OpenStreetMap; деревья в плохом состоянии или без проверки 60+ дней отмечаются сами; список полива собирается автоматически из отметок о нехватке воды; статистика выживаемости и графики обновляются в реальном времени.",
     },
   },
   {
@@ -111,6 +111,15 @@ export const assistantEntries: AssistantEntry[] = [
     answer: {
       en: "The QR tag opens the tree's public passport page on any phone, with no app needed. It shows the species, the tree ID, when it was planted, its latest health grade, height, photos and a growth chart. Personal data about volunteers is never shown publicly. If a tag gets damaged or stolen, it can be reprinted because the ID and GPS location stay in the database.",
       ru: "QR-бирка открывает публичную страницу паспорта дерева на любом телефоне, без приложения. Там видно вид, ID дерева, дату посадки, последнюю оценку здоровья, высоту, фото и график роста. Личные данные волонтёров никогда не показываются публично. Если бирку повредят или украдут, её можно перепечатать: ID и GPS-координаты остаются в базе.",
+    },
+  },
+  {
+    id: "water",
+    question: { en: "Tashkent is short of water. How do you keep trees alive?", ru: "В Ташкенте не хватает воды. Как вы сохраняете деревья?" },
+    keywords: ["water", "drought", "dry", "irrigat", "aryk", "drip", "shortage", "thirst", "вод", "полив", "засух", "сух", "арык", "капель", "нехват", "дефицит", "suv", "sug'or", "qurg'oq"],
+    answer: {
+      en: "We treat water as the scarcest resource, so Rooted waters smart, not more. 1) Every check-up records water stress and soil dryness, and the map automatically builds a 'Watering list': volunteers carry water only to trees that need it, with a walking route to each one, instead of watering everything on a fixed schedule. 2) Every tree records its irrigation method (drip, aryk channel, hand watering, rain only), so our survival analytics show which method keeps trees alive with the least water. 3) We prefer drought-tolerant local species such as Zeravshan juniper, Caucasian hackberry and Sogdian ash, and we recommend mulch around the trunk to cut evaporation. 4) Drip lines and aryk channels are better than hoses because water goes straight to the roots.",
+      ru: "Мы считаем воду самым дефицитным ресурсом, поэтому Rooted поливает умнее, а не больше. 1) При каждой проверке отмечается нехватка воды и сухость почвы, и карта автоматически собирает «Список полива»: волонтёры несут воду только к деревьям, которым она нужна, с пешим маршрутом к каждому, а не поливают всё подряд по расписанию. 2) У каждого дерева записан способ полива (капельный, арык, вручную, только дождь), поэтому аналитика выживаемости показывает, какой способ сохраняет деревья с наименьшим расходом воды. 3) Мы выбираем засухоустойчивые местные виды: арчу зеравшанскую, каркас кавказский, ясень согдийский, и советуем мульчировать приствольный круг, чтобы снизить испарение. 4) Капельный полив и арыки лучше шланга: вода идёт прямо к корням.",
     },
   },
   {
@@ -231,8 +240,8 @@ export function findBestAnswer(question: string): AssistantEntry | null {
     for (const kw of entry.keywords) {
       if (kw.includes(" ")) {
         if (lower.includes(kw)) score += 2 * w1;
-      } else if (kw.length <= 3) {
-        // Very short keywords (qr, id, ai, вы) must match a whole word.
+      } else if (kw.length <= 2) {
+        // Two-letter keywords (qr, id, ai, вы) must match a whole word.
         if (words.includes(kw)) score += w1;
       } else if (words.some((w) => w.startsWith(kw))) {
         score += w1;

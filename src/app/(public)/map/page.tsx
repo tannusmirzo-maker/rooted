@@ -5,6 +5,19 @@ import { MapClientWrapper } from "@/components/MapClientWrapper";
 
 export const dynamic = "force-dynamic";
 
+/** Automatic "needs water" rule based on the tree's latest check-up. */
+function waterNeed(t: {
+  latestUpdate: { survivalStatus: string; waterStress: boolean; soilCondition: string };
+  daysSinceUpdate: number;
+}) {
+  const living =
+    t.latestUpdate.survivalStatus === "alive" || t.latestUpdate.survivalStatus === "transplanted";
+  const reasons: string[] = [];
+  if (living && t.latestUpdate.waterStress) reasons.push("Water stress at last check-up");
+  if (living && t.latestUpdate.soilCondition === "dry_cracked") reasons.push("Very dry, cracked soil");
+  return { needsWater: reasons.length > 0, waterReasons: reasons };
+}
+
 export default async function MapPage() {
   const [snapshots, species] = await Promise.all([
     getTreeSnapshots({ includeAuthor: false }),
@@ -33,6 +46,7 @@ export default async function MapPage() {
       longitude: t.latestUpdate.longitude,
       photoUrl: t.latestUpdate.photoUrl,
     },
+    ...waterNeed(t),
   }));
 
   return (

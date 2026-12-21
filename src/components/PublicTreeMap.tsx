@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { Filter, Globe2, MapPin } from "lucide-react";
+import { Droplets, Filter, Globe2, MapPin, Trees } from "lucide-react";
 import { siteContent } from "@/content/siteContent";
 import {
   HEALTH_CLASSES,
@@ -19,10 +19,17 @@ import {
   describeKnownTree,
   distanceMeters,
   fetchKnownTreesInBounds,
+  getCitySnapshot,
+  snapshotCovers,
 } from "@/lib/geo";
 
-/** Known OpenStreetMap trees are loaded only when zoomed in, so the request stays small. */
+/** Live OpenStreetMap queries need a close zoom; the built-in city snapshot works from this zoom. */
 const KNOWN_TREES_MIN_ZOOM = 15;
+const SNAPSHOT_MIN_ZOOM = 12;
+
+/** Global tree canopy (satellite): University of Maryland / Global Forest Watch tiles. */
+const WORLD_CANOPY_TILES =
+  "https://tiles.globalforestwatch.org/umd_tree_cover_density_2000/v1.8/tcd_30/{z}/{x}/{y}.png";
 type KnownStatus = "idle" | "loading" | "ok" | "zoom" | "error";
 
 export interface PublicMapTree {
@@ -45,6 +52,9 @@ export interface PublicMapTree {
     longitude: number;
     photoUrl: string | null;
   };
+  /** True when the last check-up showed water stress or very dry soil. */
+  needsWater: boolean;
+  waterReasons: string[];
 }
 
 export interface SpeciesOption {
@@ -63,7 +73,7 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function buildMarkerIcon(health: HealthClass, code: string) {
+function buildMarkerIcon(health: HealthClass, code: string, needsWater = false) {
   const meta = HEALTH_META[health] ?? HEALTH_META.good;
   let shapeSvg = `<circle cx="16" cy="16" r="13" fill="${meta.color}" stroke="#fbf7f0" stroke-width="2.5"/>`;
   if (health === "fair") {
@@ -76,9 +86,13 @@ function buildMarkerIcon(health: HealthClass, code: string) {
 
   const labelY = health === "critical" ? "22" : "20.5";
 
+  const waterBadge = needsWater
+    ? `<span title="Needs water" style="position:absolute;top:-6px;right:-2px;width:16px;height:16px;border-radius:999px;background:#1d6fb8;border:2px solid #fbf7f0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;">💧</span>`
+    : "";
+
   return L.divIcon({
     className: "rooted-custom-marker",
-    html: `<div style="display:flex;flex-direction:column;align-items:center;line-height:1;">
+    html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;">${waterBadge}
       <svg width="32" height="32" viewBox="0 0 32 32" aria-label="${escapeHtml(meta.label)} health marker">
         ${shapeSvg}
         <text x="16" y="${labelY}" text-anchor="middle" font-size="13" font-weight="900" fill="#fbf7f0" font-family="Lato, sans-serif">${escapeHtml(meta.code)}</text>
@@ -104,6 +118,10 @@ export default function PublicTreeMap({
   const knownLayerRef = useRef<L.LayerGroup | null>(null);
 
   const [showKnown, setShowKnown] = useState(true);
+  const [showCanopy, setShowCanopy] = useState(true);
+  const [waterOnly, setWaterOnly] = useState(false);
+  const [snapshotInfo, setSnapshotInfo] = useState<{ count: number; date: string } | null>(null);
+  const canopyLayerRef = useRef<L.TileLayer | null>(null);
   const [knownCount, setKnownCount] = useState(0);
   const [knownStatus, setKnownStatus] = useState<KnownStatus>("idle");
   const [mapMoveTick, setMapMoveTick] = useState(0);
@@ -119,9 +137,23 @@ export default function PublicTreeMap({
       if (statusFilter !== "all" && t.latestUpdate.survivalStatus !== statusFilter) {
         return false;
       }
+      if (waterOnly && !t.needsWater) return false;
       return true;
     });
-  }, [trees, speciesFilter, statusFilter]);
+  }, [trees, speciesFilter, statusFilter, waterOnly]);
+
+  const thirstyTrees = useMemo(() => trees.filter((t) => t.needsWater), [trees]);
+
+  useEffect(() => {
+    getCitySnapshot().then((snap) => {
+      if (snap) {
+        setSnapshotInfo({
+          count: snap.count,
+          date: new Date(snap.downloadedAt).toLocaleDateString("en-GB"),
+        });
+      }
+    });
+  }, []);
 
   // Initialize Leaflet map once on mount (client only!)
   useEffect(() => {
@@ -140,6 +172,14 @@ export default function PublicTreeMap({
       maxZoom: 19,
     }).addTo(map);
 
+    canopyLayerRef.current = L.tileLayer(WORLD_CANOPY_TILES, {
+      maxNativeZoom: 12,
+      maxZoom: 19,
+      opacity: 0.45,
+      attribution:
+        'Tree cover: Hansen/UMD/Google/USGS/NASA via <a href="https://www.globalforestwatch.org">Global Forest Watch</a>',
+    }).addTo(map);
+
     // Known trees go underneath our passport markers.
     knownLayerRef.current = L.layerGroup().addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
@@ -153,6 +193,7 @@ export default function PublicTreeMap({
       mapRef.current = null;
       layerRef.current = null;
       knownLayerRef.current = null;
+      canopyLayerRef.current = null;
     };
   }, []);
 
@@ -173,7 +214,7 @@ export default function PublicTreeMap({
 
       const shortId = tree.treeCode.split("-").pop() ?? tree.treeCode;
       const marker = L.marker([latitude, longitude], {
-        icon: buildMarkerIcon(overallHealth, `#${shortId}`),
+        icon: buildMarkerIcon(overallHealth, `#${shortId}`, tree.needsWater),
         title: `${tree.treeCode} (${tree.species.commonName}) — ${healthMeta.label}`,
       });
 
@@ -191,6 +232,7 @@ export default function PublicTreeMap({
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
               <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${healthMeta.bgSoft};color:${healthMeta.textColor};border:1px solid ${healthMeta.borderColor};">${escapeHtml(healthMeta.code)} · ${escapeHtml(healthMeta.label)}</span>
               <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6dcc6;color:#22302a;">${escapeHtml(statusMeta.label)}</span>
+              ${tree.needsWater ? `<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#dcecfa;color:#1d4f80;">💧 Needs water</span>` : ""}
             </div>
             <div style="margin-top:8px;font-size:12px;color:#516159;display:grid;grid-template-columns:1fr 1fr;gap:4px;">
               <span><strong style="color:#1e4636;">Height:</strong> ${escapeHtml(formatNumber(heightM, "m"))}</span>
@@ -208,10 +250,19 @@ export default function PublicTreeMap({
       bounds.push([latitude, longitude]);
     }
 
-    if (bounds.length > 0 && (speciesFilter !== "all" || statusFilter !== "all")) {
+    if (bounds.length > 0 && (speciesFilter !== "all" || statusFilter !== "all" || waterOnly)) {
       map.fitBounds(L.latLngBounds(bounds), { padding: [40, 40], maxZoom: 17 });
     }
-  }, [filteredTrees, speciesFilter, statusFilter]);
+  }, [filteredTrees, speciesFilter, statusFilter, waterOnly]);
+
+  // World tree cover layer on/off.
+  useEffect(() => {
+    const map = mapRef.current;
+    const layer = canopyLayerRef.current;
+    if (!map || !layer) return;
+    if (showCanopy && !map.hasLayer(layer)) layer.addTo(map);
+    if (!showCanopy && map.hasLayer(layer)) map.removeLayer(layer);
+  }, [showCanopy, mapMoveTick]);
 
   // Load "already known" trees from OpenStreetMap for the visible area.
   useEffect(() => {
@@ -225,16 +276,18 @@ export default function PublicTreeMap({
       setKnownCount(0);
       return;
     }
-    if (map.getZoom() < KNOWN_TREES_MIN_ZOOM) {
-      setKnownStatus("zoom");
-      setKnownCount(0);
-      return;
-    }
-
     const controller = new AbortController();
     const timer = window.setTimeout(async () => {
-      setKnownStatus("loading");
       const b = map.getBounds();
+      const covered = await snapshotCovers(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
+      if (controller.signal.aborted) return;
+      if (map.getZoom() < (covered ? SNAPSHOT_MIN_ZOOM : KNOWN_TREES_MIN_ZOOM)) {
+        group.clearLayers();
+        setKnownStatus("zoom");
+        setKnownCount(0);
+        return;
+      }
+      setKnownStatus("loading");
       try {
         const known = await fetchKnownTreesInBounds(
           b.getSouth(),
@@ -258,7 +311,7 @@ export default function PublicTreeMap({
           shown += 1;
           L.circleMarker([k.lat, k.lng], {
             renderer,
-            radius: 4,
+            radius: map.getZoom() >= 16 ? 4 : 3,
             color: "#7a8a80",
             weight: 1,
             fillColor: "#b9c4bc",
@@ -377,11 +430,52 @@ export default function PublicTreeMap({
         <span className="text-xs text-muted">
           {knownStatus === "loading" && "Loading known trees for this area…"}
           {knownStatus === "ok" &&
-            `${knownCount} known trees in view without a passport yet. We only register new ones.`}
+            `${knownCount.toLocaleString("en-US")} known trees in view without a passport yet${
+              snapshotInfo ? ` (${snapshotInfo.count.toLocaleString("en-US")} across Tashkent)` : ""
+            }. We only register new ones.`}
           {knownStatus === "zoom" && "Zoom in to see trees already mapped in this area."}
           {knownStatus === "error" && "The open tree database is busy right now. Move the map to try again."}
           {knownStatus === "idle" && "Hidden"}
         </span>
+      </div>
+
+      {/* World tree cover + watering */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex items-start gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm">
+          <input
+            type="checkbox"
+            checked={showCanopy}
+            onChange={(e) => setShowCanopy(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[#1e4636]"
+          />
+          <span>
+            <span className="flex items-center gap-1.5 font-bold text-forest">
+              <Trees className="h-4 w-4" aria-hidden="true" />
+              World tree cover (satellite)
+            </span>
+            <span className="block text-xs text-muted">
+              Green shading marks land covered by trees anywhere on Earth. Zoom out to see the
+              planet&apos;s forests; zoom in to see individual known trees.
+            </span>
+          </span>
+        </label>
+        <label className="flex items-start gap-2 rounded-xl border border-[#9cc3e6] bg-[#eef6fd] px-4 py-3 text-sm">
+          <input
+            type="checkbox"
+            checked={waterOnly}
+            onChange={(e) => setWaterOnly(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[#1d6fb8]"
+          />
+          <span>
+            <span className="flex items-center gap-1.5 font-bold text-[#1d4f80]">
+              <Droplets className="h-4 w-4" aria-hidden="true" />
+              Show only trees that need water ({thirstyTrees.length})
+            </span>
+            <span className="block text-xs text-[#33597d]">
+              Found automatically from each check-up: water stress or very dry, cracked soil.
+            </span>
+          </span>
+        </label>
       </div>
 
       {/* Map canvas */}
@@ -392,6 +486,52 @@ export default function PublicTreeMap({
           aria-label="Interactive map of registered trees in Tashkent"
         />
       </div>
+
+      {/* Today's watering list */}
+      <section
+        aria-labelledby="watering-list-heading"
+        className="rounded-2xl border border-[#9cc3e6] bg-[#eef6fd] p-5"
+      >
+        <h2 id="watering-list-heading" className="flex items-center gap-2 text-xl font-bold text-[#1d4f80]">
+          <Droplets className="h-5 w-5" aria-hidden="true" />
+          Watering list ({thirstyTrees.length})
+        </h2>
+        <p className="mt-1 text-sm text-[#33597d]">
+          Built automatically from the latest check-ups, so volunteers carry water only where it is
+          needed instead of watering every tree on a fixed schedule.
+        </p>
+        {thirstyTrees.length === 0 ? (
+          <p className="mt-3 text-sm font-bold text-forest">No tree reports water stress right now.</p>
+        ) : (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {thirstyTrees.map((t) => (
+              <li
+                key={t.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#c5dcf0] bg-white px-3 py-2 text-sm"
+              >
+                <span>
+                  <a
+                    href={`/trees/${encodeURIComponent(t.treeCode)}`}
+                    className="font-bold text-forest underline"
+                  >
+                    {t.treeCode}
+                  </a>{" "}
+                  · {t.species.commonName}
+                  <span className="block text-xs text-muted">{t.waterReasons.join(" · ")}</span>
+                </span>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${t.latestUpdate.latitude},${t.latestUpdate.longitude}&travelmode=walking`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-lg bg-[#1d6fb8] px-2.5 py-1 text-xs font-bold text-white"
+                >
+                  Route
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -36,6 +36,7 @@ export function distanceMeters(
 export const DUPLICATE_RADIUS_M = 5;
 
 const OVERPASS_ENDPOINTS = [
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
@@ -69,15 +70,22 @@ export async function runOverpassQuery(query: string, signal?: AbortSignal): Pro
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
+          // Public Overpass servers reject anonymous scripts; browsers send their own User-Agent.
+          ...(typeof window === "undefined"
+            ? { "User-Agent": "Rooted-TreePassport/1.0 (student project, Tashkent)" }
+            : {}),
         },
         body: "data=" + encodeURIComponent(query),
         signal: signal ?? AbortSignal.timeout(15000),
       });
-      if (!res.ok) throw new Error(`Overpass ${res.status}`);
+      if (!res.ok) throw new Error(`Overpass ${endpoint} -> HTTP ${res.status}`);
       const json = (await res.json()) as { elements?: OverpassElement[] };
       return toKnownTrees(json.elements ?? []);
     } catch (err) {
       if (signal?.aborted) throw err;
+      if (typeof window === "undefined") {
+        console.error("[known-trees]", endpoint, err instanceof Error ? err.message : err);
+      }
       lastError = err;
     }
   }
@@ -91,6 +99,59 @@ export function boundsQuery(south: number, west: number, north: number, east: nu
 
 export function aroundQuery(lat: number, lng: number, radius: number): string {
   return `[out:json][timeout:15];node(around:${Math.round(radius)},${lat.toFixed(5)},${lng.toFixed(5)})["natural"="tree"];out 50;`;
+}
+
+/* ---------- City snapshot (downloaded at build time) ---------- */
+
+interface CitySnapshot {
+  bbox: [number, number, number, number]; // south, west, north, east
+  count: number;
+  downloadedAt: string;
+  trees: KnownTree[];
+}
+
+let snapshotPromise: Promise<CitySnapshot | null> | null = null;
+
+/**
+ * Loads /known-trees/tashkent.json (created by scripts/fetch-known-trees.mjs during deploy).
+ * Returns null if the file is missing, so callers fall back to live queries.
+ */
+export function getCitySnapshot(): Promise<CitySnapshot | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (!snapshotPromise) {
+    snapshotPromise = fetch("/known-trees/tashkent.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (j: {
+          bbox: [number, number, number, number];
+          count: number;
+          downloadedAt: string;
+          trees: Array<[number, number, string?, string?]>;
+        } | null) => {
+          if (!j || !Array.isArray(j.trees)) return null;
+          return {
+            bbox: j.bbox,
+            count: j.count,
+            downloadedAt: j.downloadedAt,
+            trees: j.trees.map(([lat, lng, sp, leaf], i) => ({
+              id: i,
+              lat,
+              lng,
+              species: sp || null,
+              genus: null,
+              leafType: leaf === "b" ? "broadleaved" : leaf === "n" ? "needleleaved" : null,
+            })),
+          };
+        }
+      )
+      .catch(() => null);
+  }
+  return snapshotPromise;
+}
+
+function insideSnapshot(snap: CitySnapshot, s: number, w: number, n: number, e: number): boolean {
+  const [S, W, N, E] = snap.bbox;
+  return s >= S && w >= W && n <= N && e <= E;
 }
 
 const clientCache = new Map<string, KnownTree[]>();
@@ -114,13 +175,19 @@ async function loadKnownTrees(params: string, query: string, signal?: AbortSigna
 }
 
 /** Known OpenStreetMap trees inside a map rectangle (south, west, north, east). */
-export function fetchKnownTreesInBounds(
+export async function fetchKnownTreesInBounds(
   south: number,
   west: number,
   north: number,
   east: number,
   signal?: AbortSignal
 ): Promise<KnownTree[]> {
+  const snap = await getCitySnapshot();
+  if (snap && insideSnapshot(snap, south, west, north, east)) {
+    return snap.trees.filter(
+      (t) => t.lat >= south && t.lat <= north && t.lng >= west && t.lng <= east
+    );
+  }
   // Round outward to 3 decimals (~100 m) so nearby views share one cached request.
   const s3 = Math.floor(south * 1000) / 1000;
   const w3 = Math.floor(west * 1000) / 1000;
@@ -133,13 +200,30 @@ export function fetchKnownTreesInBounds(
   );
 }
 
+/** True when a ready-made snapshot covers this rectangle (so any zoom level is fine). */
+export async function snapshotCovers(
+  south: number,
+  west: number,
+  north: number,
+  east: number
+): Promise<boolean> {
+  const snap = await getCitySnapshot();
+  return Boolean(snap && insideSnapshot(snap, south, west, north, east));
+}
+
 /** Known OpenStreetMap trees within `radius` meters of a point. */
-export function fetchKnownTreesAround(
+export async function fetchKnownTreesAround(
   lat: number,
   lng: number,
   radius: number,
   signal?: AbortSignal
 ): Promise<KnownTree[]> {
+  const snap = await getCitySnapshot();
+  const dLat = radius / 111320;
+  const dLng = radius / (111320 * Math.cos((lat * Math.PI) / 180));
+  if (snap && insideSnapshot(snap, lat - dLat, lng - dLng, lat + dLat, lng + dLng)) {
+    return snap.trees.filter((t) => distanceMeters(lat, lng, t.lat, t.lng) <= radius);
+  }
   return loadKnownTrees(
     `lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&r=${Math.round(radius)}`,
     aroundQuery(lat, lng, radius),
