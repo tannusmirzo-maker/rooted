@@ -38,8 +38,8 @@ function splitBox({ south, west, north, east }, rows, cols) {
 
 async function query(box) {
   const q = `[out:json][timeout:90];node["natural"="tree"](${box.join(",")});out;`;
-  for (const endpoint of ENDPOINTS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+  for (let round = 0; round < 3; round++) {
+    for (const endpoint of ENDPOINTS) {
       try {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -56,20 +56,27 @@ async function query(box) {
         if (!Array.isArray(json.elements)) throw new Error("no elements");
         return json.elements;
       } catch (err) {
-        console.log(`  ${endpoint} attempt ${attempt + 1} failed: ${err.message}`);
-        await new Promise((r) => setTimeout(r, 2000));
+        console.log(`  ${endpoint} round ${round + 1} failed: ${err.message}`);
       }
     }
+    // Public servers often rate-limit bursts: wait longer before the next round.
+    await new Promise((r) => setTimeout(r, 8000 * (round + 1)));
   }
-  throw new Error(`all endpoints failed for box ${box.join(",")}`);
+  return null;
 }
 
 async function main() {
   console.log("[known-trees] Downloading OpenStreetMap trees for Tashkent…");
   const seen = new Set();
   const trees = [];
-  for (const box of splitBox(BBOX, 2, 2)) {
+  const missing = [];
+  for (const box of splitBox(BBOX, 3, 3)) {
     const elements = await query(box);
+    if (!elements) {
+      missing.push(box);
+      console.log(`  box ${box.join(",")}: FAILED (map will load this area live)`);
+      continue;
+    }
     for (const el of elements) {
       if (typeof el.lat !== "number" || typeof el.lon !== "number") continue;
       const lat = +el.lat.toFixed(5);
@@ -83,6 +90,7 @@ async function main() {
       trees.push(species || leaf ? [lat, lng, species.slice(0, 40), leaf] : [lat, lng]);
     }
     console.log(`  box ${box.join(",")}: ${elements.length} trees`);
+    await new Promise((r) => setTimeout(r, 1500));
   }
   if (trees.length < 100) throw new Error(`only ${trees.length} trees, keeping old file`);
   await mkdir(path.dirname(OUT), { recursive: true });
@@ -92,12 +100,16 @@ async function main() {
       source: "OpenStreetMap contributors (ODbL), natural=tree",
       area: "Tashkent",
       bbox: [BBOX.south, BBOX.west, BBOX.north, BBOX.east],
+      missing,
       downloadedAt: new Date().toISOString(),
       count: trees.length,
       trees,
     })
   );
-  console.log(`[known-trees] Saved ${trees.length} trees to ${OUT}`);
+  console.log(
+    `[known-trees] Saved ${trees.length} trees to ${OUT}` +
+      (missing.length ? ` (${missing.length} areas will load live)` : "")
+  );
 }
 
 main().catch((err) => {

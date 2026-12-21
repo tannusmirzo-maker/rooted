@@ -105,6 +105,8 @@ export function aroundQuery(lat: number, lng: number, radius: number): string {
 
 interface CitySnapshot {
   bbox: [number, number, number, number]; // south, west, north, east
+  /** Parts of the city that failed to download; those views load live instead. */
+  missing: Array<[number, number, number, number]>;
   count: number;
   downloadedAt: string;
   trees: KnownTree[];
@@ -124,6 +126,7 @@ export function getCitySnapshot(): Promise<CitySnapshot | null> {
       .then(
         (j: {
           bbox: [number, number, number, number];
+          missing?: Array<[number, number, number, number]>;
           count: number;
           downloadedAt: string;
           trees: Array<[number, number, string?, string?]>;
@@ -131,6 +134,7 @@ export function getCitySnapshot(): Promise<CitySnapshot | null> {
           if (!j || !Array.isArray(j.trees)) return null;
           return {
             bbox: j.bbox,
+            missing: j.missing ?? [],
             count: j.count,
             downloadedAt: j.downloadedAt,
             trees: j.trees.map(([lat, lng, sp, leaf], i) => ({
@@ -151,7 +155,9 @@ export function getCitySnapshot(): Promise<CitySnapshot | null> {
 
 function insideSnapshot(snap: CitySnapshot, s: number, w: number, n: number, e: number): boolean {
   const [S, W, N, E] = snap.bbox;
-  return s >= S && w >= W && n <= N && e <= E;
+  if (!(s >= S && w >= W && n <= N && e <= E)) return false;
+  // A view touching an area that failed to download is loaded live instead.
+  return !snap.missing.some(([ms, mw, mn, me]) => s < mn && n > ms && w < me && e > mw);
 }
 
 const clientCache = new Map<string, KnownTree[]>();
