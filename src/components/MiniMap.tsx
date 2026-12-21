@@ -37,12 +37,13 @@ export default function MiniMap({
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap",
       maxZoom: 19,
+      className: "base-tiles",
     }).addTo(map);
 
     const meta = HEALTH_META[health] ?? HEALTH_META.good;
     const icon = L.divIcon({
       className: "",
-      html: `<div style="width:28px;height:28px;border-radius:999px;background:${meta.color};border:3px solid #fbf7f0;color:#fbf7f0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${meta.code}</div>`,
+      html: `<div style="width:28px;height:28px;border-radius:999px;background:${meta.color};border:3px solid #ffffff;color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.3);">${meta.code}</div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14],
     });
@@ -59,7 +60,7 @@ export default function MiniMap({
   return (
     <div
       ref={ref}
-      className="h-56 w-full rounded-xl border border-sand-dark"
+      className="h-56 w-full"
       aria-label={`Location map for tree ${treeCode}`}
     />
   );

@@ -44,13 +44,12 @@ export function ReportsClient({ initialReports }: { initialReports: AdminReport[
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="flex items-center gap-2 text-3xl font-extrabold text-forest">
-          <Flag className="h-7 w-7 text-terracotta" aria-hidden="true" />
-          Public reports
+        <h1 className="heading">
+          Reports
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Problems sent by people who scanned a tree&apos;s QR tag. Open &quot;looks thirsty&quot; reports
-          also put the tree on the public watering list automatically.
+          These are sent by people who scanned a tag, and open &quot;thirsty&quot; reports also show up on the public
+          watering list.
         </p>
       </header>
 
@@ -60,8 +59,8 @@ export function ReportsClient({ initialReports }: { initialReports: AdminReport[
             key={f}
             type="button"
             onClick={() => setFilter(f)}
-            className={`rounded-full px-4 py-1.5 text-sm font-bold ${
-              filter === f ? "bg-forest text-cream" : "border border-sand-dark bg-white text-forest"
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+              filter === f ? "bg-forest text-white" : "border border-line bg-surface text-forest"
             }`}
           >
             {f === "open" ? `Open (${openCount})` : f === "resolved" ? "Resolved" : "All"}
@@ -70,21 +69,21 @@ export function ReportsClient({ initialReports }: { initialReports: AdminReport[
       </div>
 
       {shown.length === 0 ? (
-        <p className="paper-card p-6 text-sm font-bold text-forest">Nothing here. 🌳</p>
+        <p className="panel p-6 text-sm font-semibold text-forest">Nothing here. 🌳</p>
       ) : (
         <ul className="space-y-3">
           {shown.map((r) => {
             const meta = REPORT_ISSUE_META[r.issue as ReportIssue] ?? REPORT_ISSUE_META.other;
             return (
-              <li key={r.id} className="paper-card flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+              <li key={r.id} className="panel flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                  <p className="font-bold text-ink">
-                    <span aria-hidden="true">{meta.emoji}</span> {meta.label}
+                  <p className="font-semibold text-ink">
+                    {meta.label}
                   </p>
                   <p className="text-sm">
                     <Link
                       href={`/admin/trees/${encodeURIComponent(r.treeCode)}`}
-                      className="font-bold text-forest underline"
+                      className="font-semibold text-forest underline"
                     >
                       {r.treeCode}
                     </Link>{" "}

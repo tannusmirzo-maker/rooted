@@ -31,7 +31,7 @@ function rateLimited(key: string): boolean {
 }
 
 /**
- * POST /api/public/reports — anyone who scans a QR tag can report a problem.
+ * POST /api/public/reports: anyone who scans a QR tag can report a problem.
  * No personal data is required; an optional contact is visible to admins only.
  */
 export async function POST(request: NextRequest) {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     "unknown";
   if (rateLimited(ip)) {
     return NextResponse.json(
-      { error: "Thank you! You've sent several reports already. Please try again later." },
+      { error: "Thanks, you've already sent several reports, please try again a bit later." },
       { status: 429 }
     );
   }

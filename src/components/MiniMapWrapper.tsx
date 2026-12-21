@@ -6,9 +6,7 @@ import type { HealthClass } from "@/lib/constants";
 const MiniMap = dynamic(() => import("./MiniMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-56 w-full items-center justify-center rounded-xl border border-sand-dark bg-mint/40 text-xs text-muted">
-      Loading location map…
-    </div>
+    <div className="h-56 w-full bg-fill" />
   ),
 });
 
