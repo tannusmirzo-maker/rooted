@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MessageCircleQuestionMark, Send, Sprout, X } from "lucide-motion";
+import { ArrowUp, MessageCircleQuestionMark, X } from "lucide-motion";
 import {
   assistantEntries,
   assistantFallback,
@@ -9,6 +9,7 @@ import {
   findBestAnswer,
   isRussian,
 } from "@/content/assistantKnowledge";
+import { Glass } from "./Glass";
 
 interface ChatMessage {
   from: "user" | "bot";
@@ -35,7 +36,7 @@ function fillStats(text: string, stats: LiveStats | null): string {
 }
 
 /**
- * "Ask Rooted" — a floating help assistant for visitors and pitch judges.
+ * "Ask Rooted" is a floating help assistant for visitors and pitch judges.
  * It answers from a prepared knowledge base (src/content/assistantKnowledge.ts),
  * in English or Russian depending on the question, with no paid AI API.
  */
@@ -85,111 +86,109 @@ export function AskRooted() {
     ask(input);
   }
 
-  const suggestions = SUGGESTED_IDS.map((id) => assistantEntries.find((e) => e.id === id)).filter(
-    (e): e is (typeof assistantEntries)[number] => Boolean(e)
-  );
+  // Offer a few questions to start with, then only ones not asked yet.
+  const asked = new Set(messages.filter((m) => m.from === "user").map((m) => m.text));
+  const suggestions = SUGGESTED_IDS.map((id) => assistantEntries.find((e) => e.id === id))
+    .filter((e): e is (typeof assistantEntries)[number] => Boolean(e))
+    .filter((e) => !asked.has(e.question[lang]))
+    .slice(0, asked.size ? 3 : 6);
 
-  return (
-    <>
-      {!open && (
+  if (!open) {
+    return (
+      <Glass
+        lens
+        className="no-print !fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-40 rounded-full md:bottom-5 md:right-5"
+      >
         <button data-motion-icon-group
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-[1000] inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-bold text-cream shadow-paper hover:bg-forest-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
-          aria-label="Open the Ask Rooted assistant"
+          aria-label="Ask a question about Rooted"
+          className="flex h-[62px] w-[62px] items-center justify-center gap-2 rounded-full font-medium text-forest-dark transition hover:bg-white/40 md:h-[52px] md:w-auto md:px-5"
         >
-          <MessageCircleQuestionMark className="h-5 w-5" aria-hidden="true" />
-          Ask Rooted
+          <MessageCircleQuestionMark className="h-6 w-6 md:h-5 md:w-5" strokeWidth={1.9} aria-hidden="true" />
+          <span className="hidden md:inline">Ask</span>
         </button>
-      )}
+      </Glass>
+    );
+  }
 
-      {open && (
-        <section
-          aria-label="Ask Rooted assistant"
-          className="fixed bottom-4 right-4 z-[1000] flex h-[min(620px,calc(100vh-2rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-sand-dark bg-[#fbf7f0] shadow-paper"
-        >
-          <header className="flex items-center justify-between bg-forest px-4 py-3 text-cream">
-            <div className="flex items-center gap-2">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-              <div>
-                <p className="font-serif text-base font-bold leading-tight text-cream">Ask Rooted</p>
-                <p className="text-[11px] opacity-80">
-                  {lang === "ru" ? "Ответы о проекте · EN / RU" : "Answers about the project · EN / RU"}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
+  return (
+    <Glass
+      as="section"
+      aria-label="Ask Rooted"
+      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+      className="glass-solid no-print !fixed inset-x-3 bottom-3 top-20 z-50 flex flex-col overflow-hidden rounded-[28px] md:left-auto md:right-5 md:top-auto md:h-[min(600px,calc(100vh-7rem))] md:w-[390px] md:bottom-5"
+    >
+      <header className="flex items-center justify-between gap-2 py-3 pl-5 pr-3">
+        <p className="text-lg font-semibold">Ask Rooted</p>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setLang(lang === "en" ? "ru" : "en")}
+            className="h-11 rounded-full bg-forest-dark/[0.07] px-4 text-[15px] font-medium transition hover:bg-forest-dark/[0.12]"
+          >
+            {lang === "en" ? "Русский" : "English"}
+          </button>
+          <button data-motion-icon-group
+            type="button"
+            onClick={() => setOpen(false)}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-forest-dark/[0.07] transition hover:bg-forest-dark/[0.12]"
+            aria-label="Close"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-2" aria-live="polite">
+        {messages.map((m, i) => (
+          <p
+            key={i}
+            className={
+              m.from === "user"
+                ? "ml-auto w-fit max-w-[85%] rounded-[20px] bg-forest px-4 py-2.5 text-white"
+                : "w-fit max-w-[92%] rounded-[20px] bg-white/80 px-4 py-2.5 leading-relaxed"
+            }
+          >
+            {m.text}
+          </p>
+        ))}
+
+        <ul className="space-y-1.5 pt-1">
+          {suggestions.map((s) => (
+            <li key={s.id}>
               <button
                 type="button"
-                onClick={() => setLang(lang === "en" ? "ru" : "en")}
-                className="rounded-lg border border-cream/40 px-2 py-1 text-xs font-bold hover:bg-forest-light"
-                aria-label="Switch answer language"
+                onClick={() => ask(s.question[lang], s.id)}
+                className="min-h-[44px] w-full rounded-[20px] px-4 py-2 text-left font-medium text-forest ring-1 ring-inset ring-forest/20 transition hover:bg-white/60"
               >
-                {lang === "en" ? "RU" : "EN"}
+                {s.question[lang]}
               </button>
-              <button data-motion-icon-group
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-lg p-1 hover:bg-forest-light"
-                aria-label="Close assistant"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-          </header>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-            {messages.map((m, i) => (
-              <div key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
-                <p
-                  className={
-                    m.from === "user"
-                      ? "max-w-[85%] rounded-2xl rounded-br-md bg-forest px-3.5 py-2 text-sm text-cream"
-                      : "max-w-[90%] rounded-2xl rounded-bl-md border border-sand-dark bg-white px-3.5 py-2 text-sm leading-relaxed text-ink"
-                  }
-                >
-                  {m.text}
-                </p>
-              </div>
-            ))}
-
-            <div className="pt-1">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted">
-                {lang === "ru" ? "Частые вопросы" : "Popular questions"}
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {suggestions.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => ask(s.question[lang], s.id)}
-                    className="rounded-full border border-sand-dark bg-mint px-3 py-1 text-left text-xs font-bold text-forest hover:bg-sand"
-                  >
-                    {s.question[lang]}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="flex gap-2 border-t border-sand-dark bg-white p-3">
-            <label htmlFor="ask-rooted-input" className="sr-only">
-              Your question
-            </label>
-            <input
-              id="ask-rooted-input"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder={lang === "ru" ? "Задайте вопрос…" : "Type your question…"}
-              className="field-input flex-1 !mt-0"
-              autoComplete="off"
-            />
-            <button data-motion-icon-group type="submit" className="btn-primary !px-3" aria-label="Send question">
-              <Send className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </form>
-        </section>
-      )}
-    </>
+      <form onSubmit={handleSubmit} className="flex gap-2 p-3">
+        <label htmlFor="ask-rooted-input" className="sr-only">
+          Your question
+        </label>
+        <input
+          id="ask-rooted-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={lang === "ru" ? "Ваш вопрос" : "Your question"}
+          className="h-12 min-w-0 flex-1 rounded-full border-0 bg-white/90 px-5 ring-1 ring-inset ring-forest-dark/10 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-forest"
+          autoComplete="off"
+        />
+        <button data-motion-icon-group
+          type="submit"
+          aria-label="Send"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-forest text-white transition hover:bg-forest-light"
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </form>
+    </Glass>
   );
 }
