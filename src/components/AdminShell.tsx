@@ -4,21 +4,21 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  BarChart3,
+  ChartColumn,
   ExternalLink,
   Flag,
   LayoutDashboard,
   Leaf,
   LogOut,
   Menu,
-  PlusCircle,
+  CirclePlus,
   QrCode,
   Sprout,
   Trees,
   Users,
   UserCheck,
   X,
-} from "lucide-react";
+} from "lucide-motion";
 import { ADMIN_ROLE_LABELS, type AdminRole } from "@/lib/constants";
 
 interface AdminShellProps {
@@ -38,8 +38,8 @@ export function AdminShell({ admin, children }: AdminShellProps) {
   const links = [
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/admin/trees", label: "Trees", icon: Trees, exact: false },
-    { href: "/admin/trees/new", label: "Register Tree", icon: PlusCircle, exact: true },
-    { href: "/admin/analysis", label: "Analysis", icon: BarChart3, exact: false },
+    { href: "/admin/trees/new", label: "Register Tree", icon: CirclePlus, exact: true },
+    { href: "/admin/analysis", label: "Analysis", icon: ChartColumn, exact: false },
     { href: "/admin/reports", label: "Public Reports", icon: Flag, exact: false },
     { href: "/admin/qr-tags", label: "Print QR Tags", icon: QrCode, exact: false },
     { href: "/admin/volunteers", label: "Volunteers", icon: UserCheck, exact: false },
@@ -61,7 +61,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
       <header className="no-print sticky top-0 z-40 border-b border-forest-light bg-forest text-cream">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <button
+            <button data-motion-icon-group
               type="button"
               onClick={() => setNavOpen((v) => !v)}
               className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-cream/30 lg:hidden"
@@ -69,7 +69,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
             >
               {navOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link href="/admin" className="flex items-center gap-2">
+            <Link data-motion-icon-group href="/admin" className="flex items-center gap-2">
               <Sprout className="h-6 w-6 text-sand" aria-hidden="true" />
               <span className="font-serif text-xl font-bold">Rooted Admin</span>
             </Link>
@@ -82,14 +82,14 @@ export function AdminShell({ admin, children }: AdminShellProps) {
                 {admin.adminCode} · {ADMIN_ROLE_LABELS[admin.role] ?? admin.role}
               </div>
             </div>
-            <Link
+            <Link data-motion-icon-group
               href="/map"
               className="hidden items-center gap-1 rounded-lg border border-cream/30 px-3 py-1.5 text-xs font-bold text-cream hover:bg-cream hover:text-forest md:inline-flex"
             >
               Public Map
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-            <button
+            <button data-motion-icon-group
               type="button"
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 rounded-lg bg-terracotta px-3 py-2 text-xs font-bold text-cream transition hover:bg-terracotta-dark"
@@ -114,7 +114,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
                   : pathname.startsWith(item.href);
 
               return (
-                <Link
+                <Link data-motion-icon-group
                   key={item.href}
                   href={item.href}
                   className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
@@ -130,7 +130,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
             })}
 
             <div className="pt-4 mt-4 border-t border-sand-dark">
-              <Link
+              <Link data-motion-icon-group
                 href="/"
                 className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-muted hover:bg-sand/70 hover:text-forest"
               >
@@ -151,7 +151,7 @@ export function AdminShell({ admin, children }: AdminShellProps) {
               {links.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <Link
+                  <Link data-motion-icon-group
                     key={item.href}
                     href={item.href}
                     onClick={() => setNavOpen(false)}

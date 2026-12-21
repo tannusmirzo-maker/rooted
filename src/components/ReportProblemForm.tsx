@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, Flag, Send } from "lucide-react";
+import { CircleCheck, Flag, Send } from "lucide-motion";
 import { REPORT_ISSUES, REPORT_ISSUE_META, type ReportIssue } from "@/lib/reports";
 
 /**
@@ -47,7 +47,7 @@ export function ReportProblemForm({ treeCode }: { treeCode: string }) {
   if (done) {
     return (
       <div className="no-print paper-card flex items-start gap-3 p-5">
-        <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-forest" aria-hidden="true" />
+        <CircleCheck className="mt-0.5 h-6 w-6 shrink-0 text-forest" aria-hidden="true" />
         <div>
           <p className="font-bold text-forest">Thank you! The team has been notified.</p>
           <p className="mt-1 text-sm text-muted">
@@ -116,7 +116,7 @@ export function ReportProblemForm({ treeCode }: { treeCode: string }) {
           {error}
         </p>
       )}
-      <button type="submit" disabled={sending} className="btn-accent w-full !py-2.5 text-sm">
+      <button data-motion-icon-group type="submit" disabled={sending} className="btn-accent w-full !py-2.5 text-sm">
         <Send className="h-4 w-4" aria-hidden="true" />
         {sending ? "Sending…" : "Send report"}
       </button>

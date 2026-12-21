@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, KeyRound, ShieldCheck, Sprout } from "lucide-react";
+import { ArrowLeft, KeyRound, ShieldCheck, Sprout } from "lucide-motion";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4 py-10">
       <div className="w-full max-w-md space-y-5">
-        <Link
+        <Link data-motion-icon-group
           href="/"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
         >
@@ -107,7 +107,7 @@ export default function AdminLoginPage() {
               />
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full">
+            <button data-motion-icon-group type="submit" disabled={loading} className="btn-primary w-full">
               <KeyRound className="h-4 w-4" aria-hidden="true" />
               {loading ? "Signing in…" : "Sign In"}
             </button>

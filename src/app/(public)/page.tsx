@@ -8,7 +8,7 @@ import {
   QrCode,
   ShieldAlert,
   Trees,
-} from "lucide-react";
+} from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 import { getPublicStatsAndProgress } from "@/lib/analytics";
 import { ProjectProgressChart } from "@/components/ProjectProgressChart";
@@ -40,11 +40,11 @@ export default async function HomePage() {
               {siteContent.brand.oneLineMission}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/map" className="btn-primary">
+              <Link data-motion-icon-group href="/map" className="btn-primary">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
                 {siteContent.home.primaryCta}
               </Link>
-              <Link href="/volunteer" className="btn-secondary">
+              <Link data-motion-icon-group href="/volunteer" className="btn-secondary">
                 <HeartHandshake className="h-5 w-5" aria-hidden="true" />
                 {siteContent.home.secondaryCta}
               </Link>
@@ -115,7 +115,7 @@ export default async function HomePage() {
                 {siteContent.home.statsNote}
               </p>
             </div>
-            <Link
+            <Link data-motion-icon-group
               href="/map"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
             >

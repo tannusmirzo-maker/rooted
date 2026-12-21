@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Globe2, Loader2, ScanSearch } from "lucide-react";
+import { TriangleAlert, CircleCheck, Earth, LoaderCircle, ScanSearch } from "lucide-motion";
 import {
   DUPLICATE_RADIUS_M,
   describeKnownTree,
@@ -139,7 +139,7 @@ export function DuplicateCheck({
   if (verdict === "checking") {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm text-muted">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
         Automatic check: looking for trees already registered near this point…
       </div>
     );
@@ -149,7 +149,7 @@ export function DuplicateCheck({
     return (
       <div role="alert" className="space-y-2 rounded-xl border border-[#d9a441] bg-[#fdf3dc] px-4 py-3 text-sm text-ink">
         <p className="flex items-center gap-2 font-bold text-[#8a5a00]">
-          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+          <TriangleAlert className="h-4 w-4" aria-hidden="true" />
           This tree probably already has a passport
         </p>
         <p>
@@ -178,7 +178,7 @@ export function DuplicateCheck({
   if (verdict === "known-osm" && closestOsm) {
     return (
       <div className="flex items-start gap-2 rounded-xl border border-sand-dark bg-mint px-4 py-3 text-sm text-ink">
-        <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+        <Earth className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
         <span>
           <strong className="text-forest">Known tree, no passport yet.</strong> OpenStreetMap
           already lists a tree here ({describeKnownTree(closestOsm)}, {closestOsm.distanceM.toFixed(1)} m
@@ -193,7 +193,7 @@ export function DuplicateCheck({
       {verdict === "unavailable" ? (
         <ScanSearch className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
       ) : (
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
       )}
       <span>
         <strong className="text-forest">New tree.</strong> No Rooted passport within{" "}

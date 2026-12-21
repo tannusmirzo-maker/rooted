@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MessageCircleQuestion, Send, Sprout, X } from "lucide-react";
+import { MessageCircleQuestionMark, Send, Sprout, X } from "lucide-motion";
 import {
   assistantEntries,
   assistantFallback,
@@ -92,13 +92,13 @@ export function AskRooted() {
   return (
     <>
       {!open && (
-        <button
+        <button data-motion-icon-group
           type="button"
           onClick={() => setOpen(true)}
           className="fixed bottom-5 right-5 z-[1000] inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-bold text-cream shadow-paper hover:bg-forest-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-teal/40"
           aria-label="Open the Ask Rooted assistant"
         >
-          <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
+          <MessageCircleQuestionMark className="h-5 w-5" aria-hidden="true" />
           Ask Rooted
         </button>
       )}
@@ -127,7 +127,7 @@ export function AskRooted() {
               >
                 {lang === "en" ? "RU" : "EN"}
               </button>
-              <button
+              <button data-motion-icon-group
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-lg p-1 hover:bg-forest-light"
@@ -184,7 +184,7 @@ export function AskRooted() {
               className="field-input flex-1 !mt-0"
               autoComplete="off"
             />
-            <button type="submit" className="btn-primary !px-3" aria-label="Send question">
+            <button data-motion-icon-group type="submit" className="btn-primary !px-3" aria-label="Send question">
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>

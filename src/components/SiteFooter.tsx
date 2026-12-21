@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sprout } from "lucide-react";
+import { Sprout } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 
 export function SiteFooter() {

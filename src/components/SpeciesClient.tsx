@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Leaf, Plus } from "lucide-react";
+import { Leaf, Plus } from "lucide-motion";
 import { buildSpeciesCode } from "@/lib/treeId";
 
 export interface SpeciesRow {

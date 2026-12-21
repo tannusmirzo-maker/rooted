@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, Compass, Info, MapPin, Target } from "lucide-react";
+import { Calendar, Compass, Info, MapPin, Target } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 
 export default function AboutPage() {

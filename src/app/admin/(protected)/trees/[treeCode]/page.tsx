@@ -4,9 +4,9 @@ import {
   ArrowLeft,
   Download,
   ExternalLink,
-  PlusCircle,
+  CirclePlus,
   TrendingUp,
-} from "lucide-react";
+} from "lucide-motion";
 import { prisma } from "@/lib/prisma";
 import {
   DIEBACK_LABELS,
@@ -71,7 +71,7 @@ export default async function AdminTreeDetailPage({
       {/* Header */}
       <div className="no-print flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link
+          <Link data-motion-icon-group
             href="/admin/trees"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
           >
@@ -97,25 +97,25 @@ export default async function AdminTreeDetailPage({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Link
+          <Link data-motion-icon-group
             href={`/trees/${tree.treeCode}`}
             className="btn-secondary py-2 px-3.5 text-sm"
           >
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
             Public view
           </Link>
-          <a
+          <a data-motion-icon-group
             href={`/api/admin/export/updates?treeCode=${encodeURIComponent(tree.treeCode)}`}
             className="btn-secondary py-2 px-3.5 text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             CSV history
           </a>
-          <Link
+          <Link data-motion-icon-group
             href={`/admin/trees/${tree.treeCode}/update`}
             className="btn-primary py-2 px-4 text-sm"
           >
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+            <CirclePlus className="h-4 w-4" aria-hidden="true" />
             Add update
           </Link>
         </div>

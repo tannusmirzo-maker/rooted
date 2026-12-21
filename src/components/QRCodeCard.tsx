@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Printer, Sprout } from "lucide-react";
+import { Printer, Sprout } from "lucide-motion";
 
 interface QRCodeCardProps {
   treeCode: string;
@@ -71,7 +71,7 @@ export function QRCodeCard({
         Scan to view this tree&apos;s living record
       </p>
 
-      <button
+      <button data-motion-icon-group
         type="button"
         onClick={() => window.print()}
         className="no-print btn-secondary mt-4 w-full py-2.5 text-sm"

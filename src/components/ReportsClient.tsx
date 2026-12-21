@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Flag, RotateCcw } from "lucide-react";
+import { CircleCheck, Flag, RotateCcw } from "lucide-motion";
 import { REPORT_ISSUE_META, type ReportIssue } from "@/lib/reports";
 import { formatDate } from "@/lib/format";
 
@@ -94,17 +94,17 @@ export function ReportsClient({ initialReports }: { initialReports: AdminReport[
                   {r.contact && <p className="text-xs text-muted">Contact: {r.contact}</p>}
                 </div>
                 {r.status === "open" ? (
-                  <button
+                  <button data-motion-icon-group
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => setStatus(r.id, "resolved")}
                     className="btn-primary shrink-0 !px-3 !py-2 text-sm"
                   >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <CircleCheck className="h-4 w-4" aria-hidden="true" />
                     Mark resolved
                   </button>
                 ) : (
-                  <button
+                  <button data-motion-icon-group
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => setStatus(r.id, "open")}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, Mail, MapPin, Phone, Save } from "lucide-react";
+import { Download, Mail, MapPin, Phone, Save } from "lucide-motion";
 import {
   VOLUNTEER_STATUSES,
   VOLUNTEER_STATUS_META,
@@ -85,7 +85,7 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
             Private to logged-in admins only. Never displayed on the public site.
           </p>
         </div>
-        <a
+        <a data-motion-icon-group
           href="/api/admin/volunteers/export"
           className="btn-secondary py-2.5 px-4 text-sm"
         >
@@ -239,7 +239,7 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
                   className="field-input text-sm"
                 />
                 <div className="flex items-center gap-3">
-                  <button
+                  <button data-motion-icon-group
                     type="button"
                     disabled={saving}
                     onClick={() => updateApp(selected.id, { adminNotes: noteDraft })}

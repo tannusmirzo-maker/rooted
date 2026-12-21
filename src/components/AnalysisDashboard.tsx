@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, Download } from "lucide-react";
+import { TriangleAlert, Download } from "lucide-motion";
 import {
   HEALTH_META,
   SURVIVAL_STATUS_META,
@@ -129,11 +129,11 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="/api/admin/export/trees" className="btn-secondary py-2 px-3.5 text-sm">
+          <a data-motion-icon-group href="/api/admin/export/trees" className="btn-secondary py-2 px-3.5 text-sm">
             <Download className="h-4 w-4" aria-hidden="true" />
             Trees CSV
           </a>
-          <a href="/api/admin/export/updates" className="btn-secondary py-2 px-3.5 text-sm">
+          <a data-motion-icon-group href="/api/admin/export/updates" className="btn-secondary py-2 px-3.5 text-sm">
             <Download className="h-4 w-4" aria-hidden="true" />
             Updates CSV
           </a>
@@ -307,7 +307,7 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
       {/* At-risk trees list */}
       <div className="paper-card p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
-          <AlertTriangle className="h-5 w-5 text-terracotta" aria-hidden="true" />
+          <TriangleAlert className="h-5 w-5 text-terracotta" aria-hidden="true" />
           <h2 className="text-xl font-bold text-forest">Trees at risk & needing care</h2>
         </div>
 

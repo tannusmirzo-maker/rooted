@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 
 export default function ContactPage() {

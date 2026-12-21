@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lato, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import IconMotion from "@/components/IconMotion";
 import { siteContent } from "@/content/siteContent";
 
 const playfair = Playfair_Display({
@@ -33,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${lato.variable}`}>
       <body className="antialiased bg-cream text-ink min-h-screen flex flex-col">
-        {children}
+        <IconMotion>{children}</IconMotion>
       </body>
     </html>
   );

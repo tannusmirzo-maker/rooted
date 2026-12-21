@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CheckCircle2, HeartHandshake, Shield } from "lucide-react";
+import { CircleCheck, HeartHandshake, Shield } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 
 export function VolunteerForm() {
@@ -64,7 +64,7 @@ export function VolunteerForm() {
     return (
       <div className="paper-card p-8 text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint text-forest">
-          <CheckCircle2 className="h-9 w-9" aria-hidden="true" />
+          <CircleCheck className="h-9 w-9" aria-hidden="true" />
         </span>
         <h2 className="mt-4 text-3xl font-bold text-forest">
           {siteContent.volunteer.thankYouTitle}
@@ -253,7 +253,7 @@ export function VolunteerForm() {
         </div>
       </div>
 
-      <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
+      <button data-motion-icon-group type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
         <HeartHandshake className="h-5 w-5" aria-hidden="true" />
         {submitting ? "Sending application…" : "Send Volunteer Application"}
       </button>

@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Camera,
-  CheckCircle2,
+  CircleCheck,
   Crosshair,
   Save,
   Sparkles,
-} from "lucide-react";
+} from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 import {
   DIEBACK_LABELS,
@@ -483,7 +483,7 @@ export function TreePassportForm({
           <h2 className="text-2xl font-bold text-forest">
             2. Location & care setup
           </h2>
-          <button
+          <button data-motion-icon-group
             type="button"
             onClick={handleUseMyLocation}
             disabled={locating}
@@ -873,7 +873,7 @@ export function TreePassportForm({
                 const active = finalOverallHealth === h;
                 const meta = HEALTH_META[h];
                 return (
-                  <button
+                  <button data-motion-icon-group
                     key={h}
                     type="button"
                     onClick={() => setOverrideHealth(h)}
@@ -884,7 +884,7 @@ export function TreePassportForm({
                     }`}
                   >
                     {active && (
-                      <CheckCircle2
+                      <CircleCheck
                         className="h-4 w-4 shrink-0"
                         style={{ color: meta.color }}
                         aria-hidden="true"
@@ -943,7 +943,7 @@ export function TreePassportForm({
 
       {/* Sticky-friendly submit bar for phones */}
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={submitting} className="btn-primary flex-1 sm:flex-none">
+        <button data-motion-icon-group type="submit" disabled={submitting} className="btn-primary flex-1 sm:flex-none">
           <Save className="h-5 w-5" aria-hidden="true" />
           {submitting
             ? "Saving…"

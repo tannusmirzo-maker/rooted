@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-motion";
 import { prisma } from "@/lib/prisma";
 import { TreePassportForm } from "@/components/TreePassportForm";
 
@@ -14,7 +14,7 @@ export default async function RegisterTreePage() {
   return (
     <div className="max-w-4xl space-y-5">
       <div>
-        <Link
+        <Link data-motion-icon-group
           href="/admin/trees"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
         >

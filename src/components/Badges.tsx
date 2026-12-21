@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HelpCircle } from "lucide-react";
+import { CircleQuestionMark } from "lucide-motion";
 import {
   HEALTH_META,
   SURVIVAL_STATUS_META,
@@ -93,14 +93,14 @@ export function Tip({ text, label = "How to measure" }: { text: string; label?: 
 
   return (
     <span className="inline-block align-middle">
-      <button
+      <button data-motion-icon-group
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-sand/80 px-2 py-0.5 text-[11px] font-bold text-forest transition hover:bg-mint"
         aria-expanded={open}
         title={text}
       >
-        <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        <CircleQuestionMark className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{label}</span>
       </button>
       {open && (

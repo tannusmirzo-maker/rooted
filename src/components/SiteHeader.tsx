@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, ShieldCheck, Sprout, X } from "lucide-react";
+import { Menu, ShieldCheck, Sprout, X } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 
 const NAV_LINKS = [
@@ -21,7 +21,7 @@ export function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-sand-dark bg-cream/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <Link
+        <Link data-motion-icon-group
           href="/"
           className="flex items-center gap-2.5 text-forest hover:opacity-90"
           onClick={() => setMenuOpen(false)}
@@ -60,7 +60,7 @@ export function SiteHeader() {
               </Link>
             );
           })}
-          <Link
+          <Link data-motion-icon-group
             href="/admin"
             className="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-forest/30 bg-[#fbf7f0] px-3.5 py-2 text-sm font-bold text-forest transition hover:bg-forest hover:text-cream"
           >
@@ -70,7 +70,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Mobile menu button */}
-        <button
+        <button data-motion-icon-group
           type="button"
           className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sand-dark bg-[#fbf7f0] text-forest md:hidden"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -106,7 +106,7 @@ export function SiteHeader() {
                 </Link>
               );
             })}
-            <Link
+            <Link data-motion-icon-group
               href="/admin"
               onClick={() => setMenuOpen(false)}
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-base font-bold text-cream"

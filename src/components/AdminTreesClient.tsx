@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle,
+  TriangleAlert,
   Download,
-  PlusCircle,
+  CirclePlus,
   Search,
-} from "lucide-react";
+} from "lucide-motion";
 import {
   HEALTH_CLASSES,
   HEALTH_META,
@@ -89,25 +89,25 @@ export function AdminTreesClient({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a
+          <a data-motion-icon-group
             href="/api/admin/export/trees"
             className="btn-secondary py-2.5 px-4 text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export trees CSV
           </a>
-          <a
+          <a data-motion-icon-group
             href="/api/admin/export/updates"
             className="btn-secondary py-2.5 px-4 text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export updates CSV
           </a>
-          <Link
+          <Link data-motion-icon-group
             href="/admin/trees/new"
             className="btn-primary py-2.5 px-4 text-sm"
           >
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
+            <CirclePlus className="h-4 w-4" aria-hidden="true" />
             Register tree
           </Link>
         </div>
@@ -235,7 +235,7 @@ export function AdminTreesClient({
                     </Link>
                     {t.needsAttention && (
                       <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-terracotta-dark">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{t.attentionReasons[0]}</span>
                       </div>
                     )}

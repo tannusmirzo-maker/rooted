@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CloudRain, Sun, Thermometer } from "lucide-react";
+import { CloudRain, Sun, Thermometer } from "lucide-motion";
 
 interface Forecast {
   maxTemps: number[];

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { Droplets, Filter, Globe2, MapPin, Trees } from "lucide-react";
+import { Droplets, Funnel, Earth, MapPin, Trees } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 import {
   HEALTH_CLASSES,
@@ -353,7 +353,7 @@ export default function PublicTreeMap({
         <div className="flex flex-1 flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <label htmlFor="species-filter" className="field-label flex items-center gap-1.5">
-              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+              <Funnel className="h-3.5 w-3.5" aria-hidden="true" />
               Filter by species
             </label>
             <select
@@ -426,7 +426,7 @@ export default function PublicTreeMap({
             onChange={(e) => setShowKnown(e.target.checked)}
             className="h-4 w-4 accent-[#1e4636]"
           />
-          <Globe2 className="h-4 w-4" aria-hidden="true" />
+          <Earth className="h-4 w-4" aria-hidden="true" />
           Show already-known trees (OpenStreetMap)
           <span
             aria-hidden="true"

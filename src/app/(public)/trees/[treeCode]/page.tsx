@@ -8,7 +8,7 @@ import {
   Ruler,
   Shovel,
   Trees,
-} from "lucide-react";
+} from "lucide-motion";
 import { prisma } from "@/lib/prisma";
 import {
   DIEBACK_LABELS,
@@ -93,7 +93,7 @@ export default async function PublicTreePassportPage({
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-8">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link
+        <Link data-motion-icon-group
           href="/map"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
         >

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Printer } from "lucide-react";
+import { Printer } from "lucide-motion";
 
 export interface TagTree {
   treeCode: string;
@@ -43,7 +43,7 @@ export function QrTagSheet({ trees }: { trees: TagTree[] }) {
             tree&apos;s public passport, where anyone can also report a problem.
           </p>
         </div>
-        <button type="button" onClick={() => window.print()} className="btn-primary">
+        <button data-motion-icon-group type="button" onClick={() => window.print()} className="btn-primary">
           <Printer className="h-5 w-5" aria-hidden="true" />
           Print all tags
         </button>

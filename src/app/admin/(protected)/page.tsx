@@ -1,12 +1,12 @@
 import Link from "next/link";
 import {
-  AlertTriangle,
+  TriangleAlert,
   ArrowRight,
   Clock,
-  PlusCircle,
+  CirclePlus,
   Trees,
   UserCheck,
-} from "lucide-react";
+} from "lucide-motion";
 import { getTreeSnapshots } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/format";
@@ -66,8 +66,8 @@ export default async function AdminDashboardPage() {
             Quick look at tree health, overdue check-ups, and recent field visits.
           </p>
         </div>
-        <Link href="/admin/trees/new" className="btn-primary py-2.5 px-4 text-sm">
-          <PlusCircle className="h-4 w-4" aria-hidden="true" />
+        <Link data-motion-icon-group href="/admin/trees/new" className="btn-primary py-2.5 px-4 text-sm">
+          <CirclePlus className="h-4 w-4" aria-hidden="true" />
           Register new tree
         </Link>
       </div>
@@ -89,7 +89,7 @@ export default async function AdminDashboardPage() {
 
         <div className="paper-card p-5">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-terracotta">
-            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+            <TriangleAlert className="h-4 w-4" aria-hidden="true" />
             Need attention
           </div>
           <div className="mt-2 font-serif text-4xl font-extrabold text-terracotta">
@@ -109,7 +109,7 @@ export default async function AdminDashboardPage() {
           <div className="mt-1 text-xs text-muted">Field check-ups recorded</div>
         </div>
 
-        <Link href="/admin/volunteers" className="paper-card p-5 transition hover:border-forest">
+        <Link data-motion-icon-group href="/admin/volunteers" className="paper-card p-5 transition hover:border-forest">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase text-muted">
             <UserCheck className="h-4 w-4 text-forest" aria-hidden="true" />
             New volunteers
@@ -126,7 +126,7 @@ export default async function AdminDashboardPage() {
         <section className="paper-card p-5 sm:p-6 lg:col-span-7 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-2xl font-bold text-forest">
-              <AlertTriangle className="h-5 w-5 text-terracotta" aria-hidden="true" />
+              <TriangleAlert className="h-5 w-5 text-terracotta" aria-hidden="true" />
               Trees needing attention
             </h2>
             <Link
@@ -188,7 +188,7 @@ export default async function AdminDashboardPage() {
         <section className="paper-card p-5 sm:p-6 lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-2xl font-bold text-forest">Latest updates</h2>
-            <Link
+            <Link data-motion-icon-group
               href="/admin/trees"
               className="inline-flex items-center gap-1 text-xs font-bold text-teal-dark hover:underline"
             >

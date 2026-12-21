@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ShieldCheck, UserPlus } from "lucide-react";
+import { ShieldCheck, UserPlus } from "lucide-motion";
 import { ADMIN_ROLES, ADMIN_ROLE_LABELS, type AdminRole } from "@/lib/constants";
 
 export interface TeamAdminRow {
