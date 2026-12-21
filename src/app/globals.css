@@ -6,93 +6,298 @@
 
 @layer base {
   html {
-    background-color: #f4ecdd;
-    color: #22302a;
-    scroll-behavior: smooth;
+    @apply bg-ground text-ink;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    font-family: var(--font-lato), system-ui, -apple-system, sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
-    background-color: #f4ecdd;
-    color: #22302a;
-    min-height: 100vh;
+    @apply min-h-screen bg-ground font-sans text-base text-ink;
+    line-height: 1.55;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-playfair), Georgia, Cambria, serif;
-    color: #1e4636;
+    @apply font-semibold text-ink;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
-  /* Clear keyboard focus rings for accessibility */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
-  textarea:focus-visible {
-    outline: 3px solid #2a9d8f;
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid theme("colors.water.DEFAULT");
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
 @layer components {
-  .paper-card {
-    @apply bg-[#fbf7f0] border border-sand-dark rounded-2xl shadow-paper;
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* Public pages clear the floating navigation with this. */
+  .page {
+    @apply pb-20 pt-24 md:pt-36;
+  }
+
+  .title {
+    @apply text-[2.25rem] leading-[1.05] sm:text-5xl;
+    letter-spacing: -0.035em;
+  }
+
+  .heading {
+    @apply text-2xl leading-tight sm:text-3xl;
+    letter-spacing: -0.028em;
+  }
+
+  .panel {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-medium transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3 text-base font-bold text-cream transition hover:bg-forest-light disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply bg-forest text-white hover:bg-forest-light;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-forest bg-[#fbf7f0] px-5 py-3 text-base font-bold text-forest transition hover:bg-mint disabled:opacity-60 disabled:cursor-not-allowed;
+    @apply bg-fill text-forest hover:bg-line;
   }
 
-  .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-terracotta px-5 py-3 text-base font-bold text-cream transition hover:bg-terracotta-dark disabled:opacity-60 disabled:cursor-not-allowed;
+  .link {
+    @apply font-medium text-forest underline decoration-forest/30 underline-offset-4 transition hover:decoration-forest;
   }
 
   .field-label {
-    @apply block text-sm font-bold text-forest mb-1.5;
+    @apply mb-1.5 block text-sm font-medium text-ink;
   }
 
   .field-input {
-    @apply w-full rounded-xl border border-sand-dark bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/30;
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink transition placeholder:text-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/20;
+  }
+
+  /*
+   * Glass is for controls that float over a map or picture, never for content.
+   * <Glass lens> adds edge refraction where the browser supports it.
+   */
+  .glass {
+    --glass-tint: 255 255 255;
+    --glass-top: 0.68;
+    --glass-bottom: 0.5;
+    position: relative;
+    background: linear-gradient(
+      170deg,
+      rgb(var(--glass-tint) / var(--glass-top)),
+      rgb(var(--glass-tint) / var(--glass-bottom))
+    );
+    backdrop-filter: blur(18px) saturate(1.8);
+    box-shadow:
+      0 0 0 0.5px rgb(14 46 29 / 0.12),
+      0 10px 30px -8px rgb(14 46 29 / 0.28),
+      0 2px 6px rgb(14 46 29 / 0.08);
+  }
+
+  /* Light catching the rim: bright top left, faint bottom right. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.25px;
+    background: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.98),
+      rgb(255 255 255 / 0.25) 35%,
+      rgb(255 255 255 / 0.12) 62%,
+      rgb(255 255 255 / 0.85)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  .glass-lens {
+    --glass-top: 0.58;
+    --glass-bottom: 0.4;
+  }
+
+  /* More opaque: for glass that carries paragraphs or forms. */
+  .glass-solid {
+    --glass-top: 0.86;
+    --glass-bottom: 0.78;
+  }
+
+  .glass-field {
+    @apply h-11 w-full min-w-0 rounded-full border-0 bg-forest-dark/[0.06] pl-4 text-[15px] font-medium text-ink transition hover:bg-forest-dark/[0.1];
+  }
+
+  .glass-field,
+  select.field-input {
+    @apply appearance-none pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2314211a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+    background-position: right 0.9rem center;
+    background-repeat: no-repeat;
+    background-size: 0.8rem;
   }
 }
 
-/* Leaflet popups styled in Rooted's warm palette */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 31px;
+  appearance: none;
+  cursor: pointer;
+  border-radius: 999px;
+  background: rgb(14 46 29 / 0.18);
+  transition: background-color 0.2s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 27px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgb(14 46 29 / 0.3);
+  transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+
+.switch:checked {
+  background: theme("colors.forest.light");
+}
+
+.switch:checked::after {
+  transform: translateX(21px);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass {
+    --glass-top: 1;
+    --glass-bottom: 1;
+    backdrop-filter: none !important;
+  }
+}
+
+/* ---------- Leaflet ---------- */
+
 .leaflet-container {
-  font-family: var(--font-lato), system-ui, sans-serif;
-  background-color: #e3ede6;
-  z-index: 1;
+  font-family: inherit;
+  background-color: theme("colors.fill");
+  z-index: 0;
+}
+
+.map-under-nav .leaflet-top {
+  top: 64px;
+}
+
+@media (min-width: 768px) {
+  .map-under-nav .leaflet-top {
+    top: 0;
+    right: 8px;
+  }
+
+  /* Keep the credit clear of the Ask button. */
+  .map-under-nav .leaflet-right.leaflet-bottom {
+    right: 150px;
+  }
+}
+
+/* Quiet the street map so tree markers carry the colour. */
+.leaflet-tile-pane .base-tiles {
+  filter: saturate(0.55) contrast(0.94) brightness(1.04);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.75);
+  color: theme("colors.muted");
+  font-size: 11px;
+}
+
+.leaflet-container .leaflet-bar {
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.68);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0 0.5px rgb(14 46 29 / 0.14),
+    0 8px 24px -8px rgb(14 46 29 / 0.3);
+}
+
+.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 42px;
+  border-color: rgb(14 46 29 / 0.1);
+  background: transparent;
+  color: theme("colors.ink");
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background: rgb(255 255 255 / 0.6);
 }
 
 .rooted-popup .leaflet-popup-content-wrapper {
-  background-color: #fbf7f0;
-  color: #22302a;
-  border: 1.5px solid #d4c7a9;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(30, 70, 54, 0.16);
-  padding: 0;
+  border-radius: 24px;
   overflow: hidden;
+  padding: 0;
+  color: theme("colors.ink");
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.75),
+    0 0 0 0.5px rgb(14 46 29 / 0.14),
+    0 16px 40px -10px rgb(14 46 29 / 0.38);
 }
 
 .rooted-popup .leaflet-popup-content {
   margin: 0;
-  width: 260px !important;
+  width: 264px !important;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.rooted-popup .leaflet-popup-tip {
-  background-color: #fbf7f0;
+.rooted-popup .leaflet-popup-tip-container {
+  display: none;
 }
 
-/* Print view: show only the printable tree tag cleanly */
+.rooted-popup .leaflet-popup-close-button {
+  top: 8px !important;
+  right: 8px !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.75) !important;
+  color: theme("colors.ink") !important;
+  font-size: 18px !important;
+  line-height: 28px !important;
+}
+
+/* ---------- Print: only the tree tag ---------- */
+
 @media print {
+  html,
   body {
     background: #ffffff !important;
   }
@@ -102,8 +307,7 @@
   }
 
   .print-tag-only {
-    border: 3px solid #1e4636 !important;
-    box-shadow: none !important;
+    border: 2px solid theme("colors.ink") !important;
     margin: 0 auto !important;
     max-width: 420px !important;
     page-break-inside: avoid;

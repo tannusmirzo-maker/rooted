@@ -2,35 +2,33 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{ts,tsx}",
+    "./src/app/**/*.{ts,tsx}",
+    // Status and health badge classes live in lib/constants.ts.
+    "./src/lib/**/*.ts",
   ],
   theme: {
     extend: {
       colors: {
-        // Rooted warm botanical palette
-        cream: "#f4ecdd",
-        forest: "#1e4636",
-        "forest-light": "#2d5f4a",
-        "forest-dark": "#153226",
-        terracotta: "#b85c38",
-        "terracotta-dark": "#964829",
-        teal: "#2a9d8f",
-        "teal-dark": "#217a70",
-        mint: "#e3ede6",
-        sand: "#e6dcc6",
-        "sand-dark": "#d4c7a9",
-        ink: "#22302a",
-        muted: "#516159",
+        ground: "#f3f6ef",
+        surface: "#ffffff",
+        fill: "#ebf0e4",
+        line: "#d8dfd0",
+        ink: "#14211a",
+        muted: "#55625a",
+        lawn: "#b9d189",
+        forest: {
+          DEFAULT: "#17452c",
+          light: "#20603d",
+          dark: "#0e2e1d",
+        },
+        // Reserved: alert means trouble, water means a tree is thirsty.
+        alert: { DEFAULT: "#c7431a", dark: "#9c3211", soft: "#fdeee7" },
+        water: { DEFAULT: "#0a66c2", dark: "#0a4a8c", soft: "#e6f1fc" },
+        warn: { DEFAULT: "#8a5a00", soft: "#fdf3dc" },
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "Georgia", "Cambria", "serif"],
-        sans: ["var(--font-lato)", "system-ui", "-apple-system", "sans-serif"],
-      },
-      boxShadow: {
-        paper: "0 1px 2px rgba(30, 70, 54, 0.06), 0 4px 14px rgba(30, 70, 54, 0.06)",
-        card: "0 2px 0 rgba(30, 70, 54, 0.08)",
+        sans: ["var(--font-onest)", "-apple-system", "system-ui", "sans-serif"],
       },
     },
   },

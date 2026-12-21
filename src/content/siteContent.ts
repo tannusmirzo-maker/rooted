@@ -18,6 +18,8 @@ export const siteContent = {
       "We register, map, and monitor young and restored trees in Tashkent so every sapling gets a real chance to grow into shade for future generations.",
     inspirationNote:
       "Inspired by Uzbekistan's tree passport initiative — adapted by students for hands-on local care.",
+    description:
+      "See the species, age and latest check-up of every tree Frozen Horse House has planted in Tashkent.",
   },
 
   home: {

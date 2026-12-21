@@ -1,29 +1,28 @@
-import type { Metadata } from "next";
-import { Lato, Playfair_Display } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Onest } from "next/font/google";
 import "./globals.css";
 import IconMotion from "@/components/IconMotion";
 import { siteContent } from "@/content/siteContent";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
-  variable: "--font-lato",
+const onest = Onest({
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-onest",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: `${siteContent.brand.name} — Tree Passport System`,
+    default: `${siteContent.brand.name}: tree passports for Tashkent`,
     template: `%s · ${siteContent.brand.name}`,
   },
-  description: siteContent.brand.oneLineMission,
+  description: siteContent.brand.description,
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f3f6ef",
 };
 
 export default function RootLayout({
@@ -32,8 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${lato.variable}`}>
-      <body className="antialiased bg-cream text-ink min-h-screen flex flex-col">
+    <html lang="en" className={onest.variable}>
+      <body className="flex min-h-screen flex-col antialiased">
         <IconMotion>{children}</IconMotion>
       </body>
     </html>
