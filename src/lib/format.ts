@@ -4,7 +4,7 @@
 
 export function formatDate(dateInput: Date | string): string {
   const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "n/a";
   return d.toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -46,7 +46,7 @@ export function daysSince(
 }
 
 export function formatNumber(value: number | null | undefined, unit = ""): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  if (value === null || value === undefined || Number.isNaN(value)) return "n/a";
   const rounded = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return unit ? `${rounded} ${unit}` : rounded;
 }

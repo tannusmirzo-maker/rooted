@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     if (twin) {
       return NextResponse.json(
         {
-          error: `Tree ${twin.treeCode} is already registered within ${DUPLICATE_RADIUS_M} m of this point. Add a check-up to it, or confirm this is a different tree.`,
+          error: `Tree ${twin.treeCode} is already registered within ${DUPLICATE_RADIUS_M} m of this point, so add a check-up to it or confirm this is a different tree.`,
           duplicateOf: twin.treeCode,
         },
         { status: 409 }

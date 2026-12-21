@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       {
         error:
           duplicate.code === code
-            ? `Species code "${code}" is already used by ${duplicate.scientificName}. Choose a different 6-letter code.`
+            ? `Species code "${code}" is already used by ${duplicate.scientificName}, choose a different 6-letter code.`
             : `"${parsed.data.scientificName}" is already in the species list.`,
       },
       { status: 409 }

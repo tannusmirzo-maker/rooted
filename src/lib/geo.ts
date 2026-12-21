@@ -3,7 +3,7 @@
  *
  * "Known trees" come from OpenStreetMap (natural=tree), a free open world database
  * that already contains millions of mapped trees. Rooted does not copy them into
- * its own database — it reads them live, so the team only needs to register NEW trees.
+ * its own database. It reads them live, so the team only needs to register NEW trees.
  */
 
 export interface KnownTree {

@@ -80,7 +80,7 @@ export function suggestOverallHealth(
       break;
     case "between_25_50":
       score += 2;
-      reasons.push("Dieback 25–50% (+2)");
+      reasons.push("Dieback 25 to 50% (+2)");
       break;
     case "over_50":
       score += 4;

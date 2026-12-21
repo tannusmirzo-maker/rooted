@@ -83,7 +83,7 @@ export async function saveUploadedPhotos(files: File[]): Promise<SavedUpload[]> 
 
     if (!detected) {
       throw new Error(
-        `"${file.name}" is not a supported image. Please upload JPG, PNG, or WebP files only.`
+        `"${file.name}" is not a supported image, please upload a JPG, PNG or WebP file.`
       );
     }
 
