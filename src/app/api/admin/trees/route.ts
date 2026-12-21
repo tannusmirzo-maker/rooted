@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { parseTreeFormData } from "@/lib/treeForm";
 import { generateNextTreeCode } from "@/lib/treeId";
 import { saveUploadedPhotos } from "@/lib/uploads";
+import { DUPLICATE_RADIUS_M, distanceMeters } from "@/lib/geo";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +78,29 @@ export async function POST(request: NextRequest) {
       { error: "Selected species does not exist." },
       { status: 400 }
     );
+  }
+
+  // Automatic server-side duplicate guard: the same tree must not get two passports.
+  if (formData.get("confirmNotDuplicate") !== "true") {
+    const existing = await getTreeSnapshots({ includeAuthor: false });
+    const twin = existing.find(
+      (t) =>
+        distanceMeters(
+          parsed.data.latitude,
+          parsed.data.longitude,
+          t.latestUpdate.latitude,
+          t.latestUpdate.longitude
+        ) <= DUPLICATE_RADIUS_M
+    );
+    if (twin) {
+      return NextResponse.json(
+        {
+          error: `Tree ${twin.treeCode} is already registered within ${DUPLICATE_RADIUS_M} m of this point. Add a check-up to it, or confirm this is a different tree.`,
+          duplicateOf: twin.treeCode,
+        },
+        { status: 409 }
+      );
+    }
   }
 
   let savedPhotos = [];

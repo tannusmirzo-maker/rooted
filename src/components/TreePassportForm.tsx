@@ -39,6 +39,8 @@ import {
 import { calculateAgeYears } from "@/lib/format";
 import { suggestOverallHealth } from "@/lib/health";
 import { HealthBadge, Tip } from "./Badges";
+import { DuplicateCheck, type DuplicateVerdict } from "./DuplicateCheck";
+import type { PickerKnownPoint } from "./CoordinatePickerMap";
 
 const CoordinatePickerMap = dynamic(() => import("./CoordinatePickerMap"), {
   ssr: false,
@@ -213,6 +215,10 @@ export function TreePassportForm({
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Automatic duplicate check (only for brand-new trees).
+  const [duplicateVerdict, setDuplicateVerdict] = useState<DuplicateVerdict>("checking");
+  const [notDuplicateConfirmed, setNotDuplicateConfirmed] = useState(false);
+  const [knownPoints, setKnownPoints] = useState<PickerKnownPoint[]>([]);
 
   function handlePlantedDateChange(nextDate: string) {
     setPlantedAt(nextDate);
@@ -282,6 +288,12 @@ export function TreePassportForm({
       setError("Please add a short description of the area around the tree.");
       return;
     }
+    if (mode === "create" && duplicateVerdict === "duplicate" && !notDuplicateConfirmed) {
+      setError(
+        "The automatic check found a Rooted passport within a few meters. Add a check-up to that tree, or confirm that this is a different tree."
+      );
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -312,6 +324,7 @@ export function TreePassportForm({
       fd.set("waterStressNote", waterStressNote);
       fd.set("overallHealth", finalOverallHealth);
       fd.set("notes", notes);
+      fd.set("confirmNotDuplicate", String(notDuplicateConfirmed));
       for (const file of photos) {
         fd.append("photos", file);
       }
@@ -496,7 +509,19 @@ export function TreePassportForm({
             setLatitude(lat);
             setLongitude(lng);
           }}
+          knownPoints={mode === "create" ? knownPoints : undefined}
         />
+
+        {mode === "create" && (
+          <DuplicateCheck
+            latitude={latitude}
+            longitude={longitude}
+            confirmed={notDuplicateConfirmed}
+            onConfirmedChange={setNotDuplicateConfirmed}
+            onVerdictChange={setDuplicateVerdict}
+            onKnownPointsChange={setKnownPoints}
+          />
+        )}
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div>

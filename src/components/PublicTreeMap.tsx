@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { Filter, MapPin } from "lucide-react";
+import { Filter, Globe2, MapPin } from "lucide-react";
 import { siteContent } from "@/content/siteContent";
 import {
   HEALTH_CLASSES,
@@ -14,6 +14,16 @@ import {
 } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { HealthShape } from "./Badges";
+import {
+  DUPLICATE_RADIUS_M,
+  describeKnownTree,
+  distanceMeters,
+  fetchKnownTreesInBounds,
+} from "@/lib/geo";
+
+/** Known OpenStreetMap trees are loaded only when zoomed in, so the request stays small. */
+const KNOWN_TREES_MIN_ZOOM = 15;
+type KnownStatus = "idle" | "loading" | "ok" | "zoom" | "error";
 
 export interface PublicMapTree {
   id: number;
@@ -91,6 +101,12 @@ export default function PublicTreeMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const knownLayerRef = useRef<L.LayerGroup | null>(null);
+
+  const [showKnown, setShowKnown] = useState(true);
+  const [knownCount, setKnownCount] = useState(0);
+  const [knownStatus, setKnownStatus] = useState<KnownStatus>("idle");
+  const [mapMoveTick, setMapMoveTick] = useState(0);
 
   const [speciesFilter, setSpeciesFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -124,13 +140,19 @@ export default function PublicTreeMap({
       maxZoom: 19,
     }).addTo(map);
 
+    // Known trees go underneath our passport markers.
+    knownLayerRef.current = L.layerGroup().addTo(map);
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+
+    map.on("moveend", () => setMapMoveTick((n) => n + 1));
+    setMapMoveTick(1);
 
     return () => {
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      knownLayerRef.current = null;
     };
   }, []);
 
@@ -190,6 +212,80 @@ export default function PublicTreeMap({
       map.fitBounds(L.latLngBounds(bounds), { padding: [40, 40], maxZoom: 17 });
     }
   }, [filteredTrees, speciesFilter, statusFilter]);
+
+  // Load "already known" trees from OpenStreetMap for the visible area.
+  useEffect(() => {
+    const map = mapRef.current;
+    const group = knownLayerRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+    if (!showKnown) {
+      setKnownStatus("idle");
+      setKnownCount(0);
+      return;
+    }
+    if (map.getZoom() < KNOWN_TREES_MIN_ZOOM) {
+      setKnownStatus("zoom");
+      setKnownCount(0);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setKnownStatus("loading");
+      const b = map.getBounds();
+      try {
+        const known = await fetchKnownTreesInBounds(
+          b.getSouth(),
+          b.getWest(),
+          b.getNorth(),
+          b.getEast(),
+          controller.signal
+        );
+        if (controller.signal.aborted) return;
+        group.clearLayers();
+        const renderer = L.canvas({ padding: 0.3 });
+        let shown = 0;
+        for (const k of known) {
+          // Skip OSM points that already have a Rooted passport on the same spot.
+          const hasPassport = trees.some(
+            (t) =>
+              distanceMeters(k.lat, k.lng, t.latestUpdate.latitude, t.latestUpdate.longitude) <=
+              DUPLICATE_RADIUS_M
+          );
+          if (hasPassport) continue;
+          shown += 1;
+          L.circleMarker([k.lat, k.lng], {
+            renderer,
+            radius: 4,
+            color: "#7a8a80",
+            weight: 1,
+            fillColor: "#b9c4bc",
+            fillOpacity: 0.85,
+          })
+            .bindPopup(
+              `<div style="font-family:Lato,system-ui,sans-serif;color:#22302a;padding:10px;">
+                <div style="font-weight:700;color:#1e4636;">Known tree · no passport yet</div>
+                <div style="font-size:12px;margin-top:2px;">${escapeHtml(describeKnownTree(k))}</div>
+                <div style="font-size:11px;color:#516159;margin-top:6px;">Already mapped in the open OpenStreetMap database. Rooted volunteers can give it a passport and start monitoring its health.</div>
+              </div>`,
+              { className: "rooted-popup", maxWidth: 240 }
+            )
+            .addTo(group);
+        }
+        setKnownCount(shown);
+        setKnownStatus("ok");
+      } catch {
+        if (!controller.signal.aborted) setKnownStatus("error");
+      }
+    }, 500);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [mapMoveTick, showKnown, trees]);
 
   return (
     <div className="space-y-4">
@@ -260,6 +356,32 @@ export default function PublicTreeMap({
             </span>
           );
         })}
+      </div>
+
+      {/* Known trees from the open world database */}
+      <div className="flex flex-col gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <label className="inline-flex items-center gap-2 font-bold text-forest">
+          <input
+            type="checkbox"
+            checked={showKnown}
+            onChange={(e) => setShowKnown(e.target.checked)}
+            className="h-4 w-4 accent-[#1e4636]"
+          />
+          <Globe2 className="h-4 w-4" aria-hidden="true" />
+          Show already-known trees (OpenStreetMap)
+          <span
+            aria-hidden="true"
+            className="ml-1 inline-block h-3 w-3 rounded-full border border-[#7a8a80] bg-[#b9c4bc]"
+          />
+        </label>
+        <span className="text-xs text-muted">
+          {knownStatus === "loading" && "Loading known trees for this area…"}
+          {knownStatus === "ok" &&
+            `${knownCount} known trees in view without a passport yet. We only register new ones.`}
+          {knownStatus === "zoom" && "Zoom in to see trees already mapped in this area."}
+          {knownStatus === "error" && "The open tree database is busy right now. Move the map to try again."}
+          {knownStatus === "idle" && "Hidden"}
+        </span>
       </div>
 
       {/* Map canvas */}
