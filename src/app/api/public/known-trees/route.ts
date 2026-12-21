@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
     }
     // Keep requests small: about 6 km across at most.
     if (n - s > 0.06 || e - w > 0.08) {
-      return NextResponse.json({ error: "Area too large. Zoom in." }, { status: 400 });
+      return NextResponse.json({ error: "This area is too large, zoom in a bit." }, { status: 400 });
     }
     query = boundsQuery(s, w, n, e);
   } else {
@@ -61,6 +61,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ trees, cached: false });
   } catch {
     if (hit) return NextResponse.json({ trees: hit.trees, cached: true, stale: true });
-    return NextResponse.json({ error: "OpenStreetMap is busy. Try again." }, { status: 503 });
+    return NextResponse.json({ error: "OpenStreetMap is busy, try again." }, { status: 503 });
   }
 }

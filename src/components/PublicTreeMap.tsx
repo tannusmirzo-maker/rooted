@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { Droplets, Funnel, Earth, MapPin, Trees } from "lucide-motion";
+import { Droplet, Navigation } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
 import {
   HEALTH_CLASSES,
@@ -14,6 +14,7 @@ import {
 } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { HealthShape } from "./Badges";
+import { Glass } from "./Glass";
 import { WeatherAdvice } from "./WeatherAdvice";
 import {
   DUPLICATE_RADIUS_M,
@@ -74,44 +75,54 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function buildMarkerIcon(health: HealthClass, code: string, needsWater = false) {
+const DROP =
+  '<svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M4.5 0C6 2.400 9 4.600 9 7A4.500 4 0 0 1 0 7C0 4.600 3 2.400 4.500 0Z" fill="#fff"/></svg>';
+
+function buildMarkerIcon(health: HealthClass, needsWater = false) {
   const meta = HEALTH_META[health] ?? HEALTH_META.good;
-  let shapeSvg = `<circle cx="16" cy="16" r="13" fill="${meta.color}" stroke="#fbf7f0" stroke-width="2.5"/>`;
+  const paint = `fill="${meta.color}" stroke="#ffffff" stroke-width="2.5"`;
+  let shape = `<circle cx="16" cy="16" r="12.5" ${paint}/>`;
   if (health === "fair") {
-    shapeSvg = `<rect x="4" y="4" width="24" height="24" rx="4" fill="${meta.color}" stroke="#fbf7f0" stroke-width="2.5"/>`;
+    shape = `<rect x="4" y="4" width="24" height="24" rx="6" ${paint}/>`;
   } else if (health === "poor") {
-    shapeSvg = `<polygon points="16,2 30,16 16,30 2,16" fill="${meta.color}" stroke="#fbf7f0" stroke-width="2.5"/>`;
+    shape = `<rect x="6" y="6" width="20" height="20" rx="3.5" transform="rotate(45 16 16)" ${paint}/>`;
   } else if (health === "critical") {
-    shapeSvg = `<polygon points="16,3 29,27 3,27" fill="${meta.color}" stroke="#fbf7f0" stroke-width="2.5"/>`;
+    shape = `<path d="M16 3.5 29.500 27H2.500Z" ${paint} stroke-linejoin="round"/>`;
   }
 
-  const labelY = health === "critical" ? "22" : "20.5";
-
   const waterBadge = needsWater
-    ? `<span title="Needs water" style="position:absolute;top:-6px;right:-2px;width:16px;height:16px;border-radius:999px;background:#1d6fb8;border:2px solid #fbf7f0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:900;">💧</span>`
+    ? `<span style="position:absolute;top:-5px;right:-5px;width:19px;height:19px;border-radius:999px;background:#0a66c2;border:2px solid #fff;display:flex;align-items:center;justify-content:center;">${DROP}</span>`
     : "";
 
   return L.divIcon({
-    className: "rooted-custom-marker",
-    html: `<div style="position:relative;display:flex;flex-direction:column;align-items:center;line-height:1;">${waterBadge}
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-label="${escapeHtml(meta.label)} health marker">
-        ${shapeSvg}
-        <text x="16" y="${labelY}" text-anchor="middle" font-size="13" font-weight="900" fill="#fbf7f0" font-family="Lato, sans-serif">${escapeHtml(meta.code)}</text>
-      </svg>
-      <span style="margin-top:2px;padding:1px 4px;border-radius:4px;background:#fbf7f0;border:1px solid #d4c7a9;font-size:9px;font-weight:700;color:#1e4636;white-space:nowrap;">${escapeHtml(code)}</span>
-    </div>`,
-    iconSize: [44, 48],
-    iconAnchor: [22, 16],
+    className: "rooted-marker",
+    html: `<svg width="34" height="34" viewBox="0 0 32 32" style="display:block;filter:drop-shadow(0 2px 3px rgb(14 46 29 / .35))" aria-hidden="true">${shape}<text x="16" y="${health === "critical" ? 23 : 20.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" font-family="inherit">${escapeHtml(meta.code)}</text></svg>${waterBadge}`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
     popupAnchor: [0, -16],
   });
 }
 
+/** On wide screens the panel covers the left of the map, so centre what is left. */
+const PANEL_WIDTH = 400;
+const hasSidePanel = () => window.matchMedia("(min-width: 768px)").matches;
+
+/** Keep popups clear of the navigation and the side panel. */
+const popupOptions = (): L.PopupOptions => ({
+  className: "rooted-popup",
+  maxWidth: 280,
+  autoPanPaddingTopLeft: [hasSidePanel() ? PANEL_WIDTH + 20 : 16, hasSidePanel() ? 88 : 16],
+  autoPanPaddingBottomRight: [hasSidePanel() ? 80 : 16, 40],
+});
+
 export default function PublicTreeMap({
   trees,
   species,
+  initialSpecies,
 }: {
   trees: PublicMapTree[];
   species: SpeciesOption[];
+  initialSpecies?: string;
 }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -119,7 +130,7 @@ export default function PublicTreeMap({
   const knownLayerRef = useRef<L.LayerGroup | null>(null);
 
   const [showKnown, setShowKnown] = useState(true);
-  const [showCanopy, setShowCanopy] = useState(true);
+  const [showCanopy, setShowCanopy] = useState(false);
   const [waterOnly, setWaterOnly] = useState(false);
   const [snapshotInfo, setSnapshotInfo] = useState<{
     count: number;
@@ -131,7 +142,7 @@ export default function PublicTreeMap({
   const [knownStatus, setKnownStatus] = useState<KnownStatus>("idle");
   const [mapMoveTick, setMapMoveTick] = useState(0);
 
-  const [speciesFilter, setSpeciesFilter] = useState<string>("all");
+  const [speciesFilter, setSpeciesFilter] = useState<string>(initialSpecies ?? "all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filteredTrees = useMemo(() => {
@@ -169,22 +180,26 @@ export default function PublicTreeMap({
     const map = L.map(mapContainerRef.current, {
       center: [lat, lng],
       zoom,
-      scrollWheelZoom: true,
+      zoomControl: false,
     });
+    if (hasSidePanel()) map.panBy([-PANEL_WIDTH / 2, -20], { animate: false });
+    L.control.zoom({ position: "topright" }).addTo(map);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19,
+      className: "base-tiles",
     }).addTo(map);
 
+    // Added to the map by the effect below once someone switches it on.
     canopyLayerRef.current = L.tileLayer(WORLD_CANOPY_TILES, {
       maxNativeZoom: 12,
       maxZoom: 19,
       opacity: 0.45,
       attribution:
         'Tree cover: Hansen/UMD/Google/USGS/NASA via <a href="https://www.globalforestwatch.org">Global Forest Watch</a>',
-    }).addTo(map);
+    });
 
     // Known trees go underneath our passport markers.
     knownLayerRef.current = L.layerGroup().addTo(map);
@@ -218,46 +233,44 @@ export default function PublicTreeMap({
       const healthMeta = HEALTH_META[overallHealth] ?? HEALTH_META.good;
       const statusMeta = SURVIVAL_STATUS_META[survivalStatus] ?? SURVIVAL_STATUS_META.unknown;
 
-      const shortId = tree.treeCode.split("-").pop() ?? tree.treeCode;
       const marker = L.marker([latitude, longitude], {
-        icon: buildMarkerIcon(overallHealth, `#${shortId}`, tree.needsWater),
-        title: `${tree.treeCode} (${tree.species.commonName}) — ${healthMeta.label}`,
+        icon: buildMarkerIcon(overallHealth, tree.needsWater),
+        title: `${tree.species.commonName}, ${tree.treeCode}: ${healthMeta.label}`,
       });
 
-      const safePhoto = photoUrl && (photoUrl.startsWith("/") || photoUrl.startsWith("http"))
-        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(tree.species.commonName)}" style="width:100%;height:126px;object-fit:cover;display:block;border-bottom:1px solid #d4c7a9;" />`
-        : "";
+      const safePhoto =
+        photoUrl && (photoUrl.startsWith("/") || photoUrl.startsWith("http"))
+          ? `<img src="${escapeHtml(photoUrl)}" alt="" style="width:100%;height:132px;object-fit:cover;display:block;" />`
+          : "";
+      const chip = (label: string, background: string, color: string) =>
+        `<span style="padding:2px 9px;border-radius:999px;font-size:13px;font-weight:500;background:${background};color:${color};">${escapeHtml(label)}</span>`;
 
       const popupHtml = `
-        <div style="font-family:Lato,system-ui,sans-serif;color:#22302a;">
-          ${safePhoto}
-          <div style="padding:12px;">
-            <div style="font-family:Georgia,serif;font-weight:700;font-size:15px;color:#1e4636;">${escapeHtml(tree.treeCode)}</div>
-            <div style="font-size:13px;font-weight:700;margin-top:2px;">${escapeHtml(tree.species.commonName)}</div>
-            <div style="font-size:11px;font-style:italic;color:#516159;">${escapeHtml(tree.species.scientificName)}</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-              <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:${healthMeta.bgSoft};color:${healthMeta.textColor};border:1px solid ${healthMeta.borderColor};">${escapeHtml(healthMeta.code)} · ${escapeHtml(healthMeta.label)}</span>
-              <span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#e6dcc6;color:#22302a;">${escapeHtml(statusMeta.label)}</span>
-              ${tree.needsWater ? `<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#dcecfa;color:#1d4f80;">💧 Needs water</span>` : ""}
-            </div>
-            <div style="margin-top:8px;font-size:12px;color:#516159;display:grid;grid-template-columns:1fr 1fr;gap:4px;">
-              <span><strong style="color:#1e4636;">Height:</strong> ${escapeHtml(formatNumber(heightM, "m"))}</span>
-              <span><strong style="color:#1e4636;">Updated:</strong> ${escapeHtml(formatDate(recordedAt))}</span>
-            </div>
-            <a href="/trees/${encodeURIComponent(tree.treeCode)}" style="display:block;text-align:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:#1e4636;color:#f4ecdd;font-size:12px;font-weight:700;text-decoration:none;">
-              Open Tree Passport →
-            </a>
+        ${safePhoto}
+        <div style="padding:14px 16px 16px;">
+          <div style="font-size:17px;font-weight:600;line-height:1.2;">${escapeHtml(tree.species.commonName)}</div>
+          <div style="color:#55625a;font-variant-numeric:tabular-nums;">${escapeHtml(tree.treeCode)}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;">
+            ${chip(healthMeta.label, healthMeta.bgSoft, healthMeta.textColor)}
+            ${survivalStatus === "alive" ? "" : chip(statusMeta.label, "#ebf0e4", "#14211a")}
+            ${tree.needsWater ? chip("Needs water", "#e6f1fc", "#0a4a8c") : ""}
           </div>
+          <div style="margin-top:10px;">${escapeHtml(formatNumber(heightM, "m"))} tall, checked ${escapeHtml(formatDate(recordedAt))}</div>
+          <a href="/trees/${encodeURIComponent(tree.treeCode)}" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border-radius:999px;background:#17452c;color:#fff;font-size:15px;font-weight:500;text-decoration:none;">Open passport</a>
         </div>
       `;
 
-      marker.bindPopup(popupHtml, { className: "rooted-popup", maxWidth: 280 });
+      marker.bindPopup(popupHtml, popupOptions());
       marker.addTo(group);
       bounds.push([latitude, longitude]);
     }
 
     if (bounds.length > 0 && (speciesFilter !== "all" || statusFilter !== "all" || waterOnly)) {
-      map.fitBounds(L.latLngBounds(bounds), { padding: [40, 40], maxZoom: 17 });
+      map.fitBounds(L.latLngBounds(bounds), {
+        paddingTopLeft: [hasSidePanel() ? PANEL_WIDTH + 40 : 40, 100],
+        paddingBottomRight: [60, 40],
+        maxZoom: 17,
+      });
     }
   }, [filteredTrees, speciesFilter, statusFilter, waterOnly]);
 
@@ -318,18 +331,17 @@ export default function PublicTreeMap({
           L.circleMarker([k.lat, k.lng], {
             renderer,
             radius: map.getZoom() >= 16 ? 4 : 3,
-            color: "#7a8a80",
+            color: "#ffffff",
             weight: 1,
-            fillColor: "#b9c4bc",
+            fillColor: "#6f9a5e",
             fillOpacity: 0.85,
           })
             .bindPopup(
-              `<div style="font-family:Lato,system-ui,sans-serif;color:#22302a;padding:10px;">
-                <div style="font-weight:700;color:#1e4636;">Known tree · no passport yet</div>
-                <div style="font-size:12px;margin-top:2px;">${escapeHtml(describeKnownTree(k))}</div>
-                <div style="font-size:11px;color:#516159;margin-top:6px;">Already mapped in the open OpenStreetMap database. Rooted volunteers can give it a passport and start monitoring its health.</div>
+              `<div style="padding:16px 44px 16px 16px;">
+                <div style="font-size:16px;font-weight:600;line-height:1.25;">${escapeHtml(describeKnownTree(k))}</div>
+                <div style="margin-top:4px;color:#55625a;">This tree is on OpenStreetMap but doesn't have a passport yet.</div>
               </div>`,
-              { className: "rooted-popup", maxWidth: 240 }
+              popupOptions()
             )
             .addTo(group);
         }
@@ -346,41 +358,86 @@ export default function PublicTreeMap({
     };
   }, [mapMoveTick, showKnown, trees]);
 
+  const knownNote = {
+    idle: "",
+    loading: "Loading…",
+    ok: `${knownCount.toLocaleString("en-US")} in view`,
+    zoom: "Zoom in to see them",
+    error: "OpenStreetMap is busy, move the map to try again.",
+  }[knownStatus];
+
+  function showWholeCity() {
+    if (!snapshotInfo) return;
+    const [s0, w0, n0, e0] = snapshotInfo.bbox;
+    setShowKnown(true);
+    setWaterOnly(false);
+    mapRef.current?.fitBounds([
+      [s0 + 0.02, w0 + 0.03],
+      [n0 - 0.02, e0 - 0.03],
+    ]);
+  }
+
   return (
-    <div className="space-y-4">
-      {/* Filter bar */}
-      <div className="paper-card flex flex-col gap-4 p-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
-          <div className="flex-1">
-            <label htmlFor="species-filter" className="field-label flex items-center gap-1.5">
-              <Funnel className="h-3.5 w-3.5" aria-hidden="true" />
-              Filter by species
-            </label>
+    <div className="relative isolate md:h-[100svh] md:min-h-[620px]">
+      <div
+        ref={mapContainerRef}
+        className="map-under-nav h-[58svh] w-full md:!absolute md:inset-0 md:h-full"
+        aria-label="Map of registered trees"
+      />
+
+      <Glass
+        as="aside"
+        aria-label="Trees and filters"
+        className="glass-solid z-10 -mt-7 overflow-hidden rounded-t-[28px] md:!absolute md:bottom-5 md:left-5 md:top-24 md:mt-0 md:w-[372px] md:rounded-[28px]"
+      >
+        <div className="px-5 pb-8 pt-5 md:h-full md:overflow-y-auto md:pb-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h1 className="text-2xl">{siteContent.map.pageTitle}</h1>
+            <p className="text-[15px] text-muted tabular-nums" aria-live="polite">
+              {filteredTrees.length === trees.length
+                ? `${trees.length} trees`
+                : `${filteredTrees.length} of ${trees.length} trees`}
+            </p>
+          </div>
+
+          <div role="group" aria-label="Which trees to show" className="mt-4 grid grid-cols-2 rounded-full bg-forest-dark/[0.08] p-1">
+            {[
+              { on: !waterOnly, label: "All trees", set: () => setWaterOnly(false) },
+              { on: waterOnly, label: `Needs water (${thirstyTrees.length})`, set: () => setWaterOnly(true) },
+            ].map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={option.on}
+                onClick={option.set}
+                className="h-10 rounded-full text-[15px] font-medium text-ink/80 transition aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-[0_1px_4px_rgb(14_46_29/0.2)]"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
             <select
-              id="species-filter"
+              aria-label="Species"
               value={speciesFilter}
               onChange={(e) => setSpeciesFilter(e.target.value)}
-              className="field-input"
+              className="glass-field"
             >
-              <option value="all">All species ({species.length})</option>
+              <option value="all">All species</option>
               {species.map((sp) => (
                 <option key={sp.id} value={String(sp.id)}>
-                  {sp.commonName} ({sp.scientificName})
+                  {sp.commonName}
                 </option>
               ))}
             </select>
-          </div>
-          <div className="flex-1">
-            <label htmlFor="status-filter" className="field-label">
-              Filter by survival status
-            </label>
             <select
-              id="status-filter"
+              aria-label="Status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="field-input"
+              className="glass-field"
             >
-              <option value="all">All statuses</option>
+              <option value="all">Any status</option>
               {SURVIVAL_STATUSES.map((st) => (
                 <option key={st} value={st}>
                   {SURVIVAL_STATUS_META[st].label}
@@ -388,178 +445,90 @@ export default function PublicTreeMap({
               ))}
             </select>
           </div>
-        </div>
-        <div className="flex items-center gap-2 rounded-xl bg-mint px-3.5 py-2.5 text-sm font-bold text-forest">
-          <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Showing {filteredTrees.length} of {trees.length} trees
-          </span>
-        </div>
-      </div>
 
-      {/* Accessible Legend (color + shape + text label) */}
-      <div
-        aria-label="Map health legend"
-        className="flex flex-wrap items-center gap-3 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm"
-      >
-        <span className="font-bold text-forest mr-1">Health markers:</span>
-        {HEALTH_CLASSES.map((h) => {
-          const meta = HEALTH_META[h];
-          return (
-            <span key={h} className="inline-flex items-center gap-1.5 text-ink">
-              <HealthShape health={h} size={18} />
-              <span className="font-bold">{meta.label}</span>
-              <span className="text-xs text-muted">
-                ({meta.shapeLabel}, {meta.code})
-              </span>
-            </span>
-          );
-        })}
-      </div>
-
-      {/* Known trees from the open world database */}
-      <div className="flex flex-col gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-        <label className="inline-flex items-center gap-2 font-bold text-forest">
-          <input
-            type="checkbox"
-            checked={showKnown}
-            onChange={(e) => setShowKnown(e.target.checked)}
-            className="h-4 w-4 accent-[#1e4636]"
-          />
-          <Earth className="h-4 w-4" aria-hidden="true" />
-          Show already-known trees (OpenStreetMap)
-          <span
-            aria-hidden="true"
-            className="ml-1 inline-block h-3 w-3 rounded-full border border-[#7a8a80] bg-[#b9c4bc]"
-          />
-        </label>
-        {snapshotInfo && (
-          <button
-            type="button"
-            onClick={() => {
-              const [s0, w0, n0, e0] = snapshotInfo.bbox;
-              setShowKnown(true);
-              setWaterOnly(false);
-              mapRef.current?.fitBounds(
-                [
-                  [s0 + 0.02, w0 + 0.03],
-                  [n0 - 0.02, e0 - 0.03],
-                ],
-                { padding: [10, 10] }
-              );
-            }}
-            className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-cream hover:bg-forest-light"
-          >
-            Show all {snapshotInfo.count.toLocaleString("en-US")} known trees of Tashkent
-          </button>
-        )}
-        <span className="text-xs text-muted">
-          {knownStatus === "loading" && "Loading known trees for this area…"}
-          {knownStatus === "ok" &&
-            `${knownCount.toLocaleString("en-US")} known trees in view without a passport yet${
-              snapshotInfo ? ` (${snapshotInfo.count.toLocaleString("en-US")} across Tashkent)` : ""
-            }. We only register new ones.`}
-          {knownStatus === "zoom" && "Zoom in to see trees already mapped in this area."}
-          {knownStatus === "error" && "The open tree database is busy right now. Move the map to try again."}
-          {knownStatus === "idle" && "Hidden"}
-        </span>
-      </div>
-
-      {/* World tree cover + watering */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex items-start gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm">
-          <input
-            type="checkbox"
-            checked={showCanopy}
-            onChange={(e) => setShowCanopy(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#1e4636]"
-          />
-          <span>
-            <span className="flex items-center gap-1.5 font-bold text-forest">
-              <Trees className="h-4 w-4" aria-hidden="true" />
-              World tree cover (satellite)
-            </span>
-            <span className="block text-xs text-muted">
-              Green shading marks land covered by trees anywhere on Earth. Zoom out to see the
-              planet&apos;s forests; zoom in to see individual known trees.
-            </span>
-          </span>
-        </label>
-        <label className="flex items-start gap-2 rounded-xl border border-[#9cc3e6] bg-[#eef6fd] px-4 py-3 text-sm">
-          <input
-            type="checkbox"
-            checked={waterOnly}
-            onChange={(e) => setWaterOnly(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[#1d6fb8]"
-          />
-          <span>
-            <span className="flex items-center gap-1.5 font-bold text-[#1d4f80]">
-              <Droplets className="h-4 w-4" aria-hidden="true" />
-              Show only trees that need water ({thirstyTrees.length})
-            </span>
-            <span className="block text-xs text-[#33597d]">
-              Found automatically from check-ups (water stress, cracked soil) and from neighbors&apos;
-              QR reports.
-            </span>
-          </span>
-        </label>
-      </div>
-
-      {/* Map canvas */}
-      <div className="paper-card overflow-hidden">
-        <div
-          ref={mapContainerRef}
-          className="h-[460px] w-full sm:h-[560px]"
-          aria-label="Interactive map of registered trees in Tashkent"
-        />
-      </div>
-
-      {/* Today's watering list */}
-      <section
-        aria-labelledby="watering-list-heading"
-        className="rounded-2xl border border-[#9cc3e6] bg-[#eef6fd] p-5"
-      >
-        <h2 id="watering-list-heading" className="flex items-center gap-2 text-xl font-bold text-[#1d4f80]">
-          <Droplets className="h-5 w-5" aria-hidden="true" />
-          Watering list ({thirstyTrees.length})
-        </h2>
-        <p className="mt-1 text-sm text-[#33597d]">
-          Built automatically from the latest check-ups, so volunteers carry water only where it is
-          needed instead of watering every tree on a fixed schedule.
-        </p>
-        <WeatherAdvice lat={siteContent.map.center.lat} lng={siteContent.map.center.lng} />
-        {thirstyTrees.length === 0 ? (
-          <p className="mt-3 text-sm font-bold text-forest">No tree reports water stress right now.</p>
-        ) : (
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {thirstyTrees.map((t) => (
-              <li
-                key={t.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#c5dcf0] bg-white px-3 py-2 text-sm"
-              >
-                <span>
-                  <a
-                    href={`/trees/${encodeURIComponent(t.treeCode)}`}
-                    className="font-bold text-forest underline"
-                  >
-                    {t.treeCode}
-                  </a>{" "}
-                  · {t.species.commonName}
-                  <span className="block text-xs text-muted">{t.waterReasons.join(" · ")}</span>
-                </span>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${t.latestUpdate.latitude},${t.latestUpdate.longitude}&travelmode=walking`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 rounded-lg bg-[#1d6fb8] px-2.5 py-1 text-xs font-bold text-white"
-                >
-                  Route
-                </a>
+          <ul aria-label="Health markers" className="mt-4 flex flex-wrap justify-between gap-x-3 gap-y-1.5 text-sm">
+            {HEALTH_CLASSES.map((h) => (
+              <li key={h} className="inline-flex items-center gap-1.5">
+                <HealthShape health={h} size={18} />
+                {HEALTH_META[h].label}
               </li>
             ))}
           </ul>
-        )}
-      </section>
+
+          <section aria-labelledby="watering-list-heading" className="mt-5 border-t border-forest-dark/10 pt-4">
+            <h2 id="watering-list-heading" className="text-lg">
+              Watering list
+            </h2>
+            <WeatherAdvice lat={siteContent.map.center.lat} lng={siteContent.map.center.lng} />
+            {thirstyTrees.length === 0 ? (
+              <p className="mt-2 text-[15px] text-muted">No tree needs water right now.</p>
+            ) : (
+              <ul className="mt-2">
+                {thirstyTrees.map((t) => (
+                  <li key={t.id} className="flex items-center gap-3 border-b border-forest-dark/10 last:border-0">
+                    <a data-motion-icon-group href={`/trees/${encodeURIComponent(t.treeCode)}`} className="group flex min-w-0 flex-1 items-center gap-3 py-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-water text-white">
+                        <Droplet className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 leading-snug">
+                        <span className="block font-medium group-hover:underline">{t.species.commonName}</span>
+                        {t.parkZone && <span className="block text-sm text-muted">{t.parkZone}</span>}
+                        <span className="block text-sm text-water-dark">{t.waterReasons.map((r, i) => (i ? r.toLowerCase() : r)).join(", ")}</span>
+                      </span>
+                    </a>
+                    <a data-motion-icon-group
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${t.latestUpdate.latitude},${t.latestUpdate.longitude}&travelmode=walking`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Walking route to ${t.treeCode}`}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-water transition hover:bg-water/10"
+                    >
+                      <Navigation className="h-5 w-5" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section aria-label="Map layers" className="mt-4 border-t border-forest-dark/10 pt-2">
+            <LayerSwitch
+              label="Trees without a passport"
+              note={knownNote}
+              checked={showKnown}
+              onChange={setShowKnown}
+            />
+            <LayerSwitch label="Tree cover from satellite" checked={showCanopy} onChange={setShowCanopy} />
+            {snapshotInfo && (
+              <button type="button" onClick={showWholeCity} className="link mt-2 min-h-[44px] text-left text-[15px]">
+                See all {snapshotInfo.count.toLocaleString("en-US")} mapped trees in Tashkent
+              </button>
+            )}
+          </section>
+        </div>
+      </Glass>
     </div>
+  );
+}
+
+function LayerSwitch({
+  label,
+  note,
+  checked,
+  onChange,
+}: {
+  label: string;
+  note?: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-4 py-1.5">
+      <span className="leading-snug">
+        {label}
+        {note && <span className="block text-sm text-muted">{note}</span>}
+      </span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="switch" />
+    </label>
   );
 }

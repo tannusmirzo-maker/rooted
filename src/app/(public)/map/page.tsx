@@ -1,7 +1,9 @@
-import { siteContent } from "@/content/siteContent";
+import type { Metadata } from "next";
 import { getTreeSnapshots } from "@/lib/analytics";
 import { prisma } from "@/lib/prisma";
 import { MapClientWrapper } from "@/components/MapClientWrapper";
+
+export const metadata: Metadata = { title: "Tree map" };
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +18,18 @@ function waterNeed(
   const living =
     t.latestUpdate.survivalStatus === "alive" || t.latestUpdate.survivalStatus === "transplanted";
   const reasons: string[] = [];
-  if (living && t.latestUpdate.waterStress) reasons.push("Water stress at last check-up");
-  if (living && t.latestUpdate.soilCondition === "dry_cracked") reasons.push("Very dry, cracked soil");
-  if (living && reportedByPublic) reasons.push("Reported thirsty by a neighbor (QR)");
+  if (living && t.latestUpdate.waterStress) reasons.push("Water stress");
+  if (living && t.latestUpdate.soilCondition === "dry_cracked") reasons.push("Dry and cracked soil");
+  if (living && reportedByPublic) reasons.push("Reported by a visitor");
   return { needsWater: reasons.length > 0, waterReasons: reasons };
 }
 
-export default async function MapPage() {
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ species?: string }>;
+}) {
+  const { species: requestedSpecies } = await searchParams;
   const [snapshots, species, thirstyReports] = await Promise.all([
     getTreeSnapshots({ includeAuthor: false }),
     prisma.species.findMany({
@@ -58,18 +65,7 @@ export default async function MapPage() {
     ...waterNeed(t, reportedThirsty.has(t.id)),
   }));
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-6">
-      <header className="max-w-3xl">
-        <h1 className="text-4xl font-extrabold text-forest">
-          {siteContent.map.pageTitle}
-        </h1>
-        <p className="mt-2 text-base text-muted leading-relaxed">
-          {siteContent.map.intro}
-        </p>
-      </header>
+  const initialSpecies = species.some((sp) => String(sp.id) === requestedSpecies) ? requestedSpecies : undefined;
 
-      <MapClientWrapper trees={mapTrees} species={species} />
-    </div>
-  );
+  return <MapClientWrapper trees={mapTrees} species={species} initialSpecies={initialSpecies} />;
 }

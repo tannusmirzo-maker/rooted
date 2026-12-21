@@ -113,9 +113,7 @@ export const siteContent = {
   },
 
   map: {
-    pageTitle: "Interactive Tree Map",
-    intro:
-      "Centered on Alisher Navoi National Park (Milliy Bog') in Tashkent. Every marker shows both a color and a text letter so status is clear without relying on color alone.",
+    pageTitle: "Tree map",
     center: {
       lat: 41.3046,
       lng: 69.2368,
