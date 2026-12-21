@@ -23,7 +23,7 @@ interface LiveStats {
   totalUpdates: number;
 }
 
-const SUGGESTED_IDS = ["what", "scale", "water", "duplicates", "government", "accuracy", "numbers", "cost", "future"];
+const SUGGESTED_IDS = ["what", "scale", "water", "citizens", "duplicates", "government", "accuracy", "cities", "cost", "future"];
 
 function fillStats(text: string, stats: LiveStats | null): string {
   if (!stats) {

@@ -6,11 +6,13 @@ import { useState } from "react";
 import {
   BarChart3,
   ExternalLink,
+  Flag,
   LayoutDashboard,
   Leaf,
   LogOut,
   Menu,
   PlusCircle,
+  QrCode,
   Sprout,
   Trees,
   Users,
@@ -38,6 +40,8 @@ export function AdminShell({ admin, children }: AdminShellProps) {
     { href: "/admin/trees", label: "Trees", icon: Trees, exact: false },
     { href: "/admin/trees/new", label: "Register Tree", icon: PlusCircle, exact: true },
     { href: "/admin/analysis", label: "Analysis", icon: BarChart3, exact: false },
+    { href: "/admin/reports", label: "Public Reports", icon: Flag, exact: false },
+    { href: "/admin/qr-tags", label: "Print QR Tags", icon: QrCode, exact: false },
     { href: "/admin/volunteers", label: "Volunteers", icon: UserCheck, exact: false },
     { href: "/admin/species", label: "Species", icon: Leaf, exact: false },
     ...(admin.role === "coordinator"

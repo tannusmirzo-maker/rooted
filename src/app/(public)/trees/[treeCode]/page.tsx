@@ -29,6 +29,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { HealthBadge, StatusBadge } from "@/components/Badges";
 import { QRCodeCard } from "@/components/QRCodeCard";
 import { MiniMapWrapper } from "@/components/MiniMapWrapper";
+import { ReportProblemForm } from "@/components/ReportProblemForm";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,8 @@ export default async function PublicTreePassportPage({
             commonName={tree.species.commonName}
             plantedYear={plantedYear}
           />
+
+          <ReportProblemForm treeCode={tree.treeCode} />
 
           <div className="no-print paper-card p-5 space-y-3">
             <h2 className="flex items-center gap-2 text-xl font-bold text-forest">

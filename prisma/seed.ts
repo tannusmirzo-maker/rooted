@@ -1349,6 +1349,38 @@ async function main() {
     console.log(`Skipped volunteer apps (${existingApps} already present).`);
   }
 
+  // 5. Seed 3 demo public reports (as if neighbors scanned QR tags)
+  const existingReports = await prisma.treeReport.count();
+  if (existingReports === 0) {
+    const someTrees = await prisma.tree.findMany({ orderBy: { id: "asc" }, take: 6 });
+    if (someTrees.length >= 3) {
+      await prisma.treeReport.createMany({
+        data: [
+          {
+            treeId: someTrees[1].id,
+            issue: "needs_water",
+            note: "[DEMO] Leaves are drooping and the soil around the trunk is completely dry.",
+            status: "open",
+          },
+          {
+            treeId: someTrees[3].id,
+            issue: "tag_missing",
+            note: "[DEMO] The QR tag is hanging by one wire and will fall off soon.",
+            status: "open",
+          },
+          {
+            treeId: someTrees[5 % someTrees.length].id,
+            issue: "damaged",
+            note: "[DEMO] A lower branch was broken, probably by a ball.",
+            status: "resolved",
+            resolvedAt: new Date(),
+          },
+        ],
+      });
+      console.log("Seeded 3 demo public reports.");
+    }
+  }
+
   console.log(process.env.ADMIN_PASSWORD ? "Done! Admin logins use the ADMIN_PASSWORD value." : "Done! Demo admin logins all use password: Rooted2026!");
 }
 

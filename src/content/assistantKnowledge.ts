@@ -71,7 +71,7 @@ export const assistantEntries: AssistantEntry[] = [
   {
     id: "accuracy",
     question: { en: "How do you make sure the data is accurate?", ru: "Как вы проверяете точность данных?" },
-    keywords: ["accurate", "accuracy", "trust", "reliable", "fake", "wrong", "quality", "who checks", "data", "точн", "довер", "надёж", "надеж", "фейк", "ошиб", "качеств", "данные", "кто провер", "aniq", "ishonch", "sifat"],
+    keywords: ["accurate", "accuracy", "trust", "reliable", "fake", "wrong", "quality", "who checks", "data", "точн", "довер", "надёж", "надеж", "фейк", "ошиб", "качеств", "кто провер", "aniq", "ishonch", "sifat"],
     answer: {
       en: "Every update is saved with the date, GPS coordinates, the volunteer who made it, and photos. Health is graded with a transparent checklist (leaves, pests, damage, dieback, soil, water stress) that turns into a score, so two volunteers looking at the same tree get the same grade. Only logged-in team members can edit records, the full history is kept, and the coordinator can review and correct entries. Trees that look unhealthy or haven't been checked for 60+ days are flagged automatically.",
       ru: "Каждое обновление сохраняется с датой, GPS-координатами, автором и фотографиями. Здоровье оценивается по прозрачному чек-листу (листья, вредители, повреждения, усыхание, почва, нехватка воды), который превращается в баллы, поэтому два волонтёра у одного дерева получат одинаковую оценку. Редактировать записи могут только участники команды после входа, вся история сохраняется, координатор может проверять и исправлять записи. Деревья в плохом состоянии или без проверки 60+ дней система отмечает автоматически.",
@@ -91,8 +91,8 @@ export const assistantEntries: AssistantEntry[] = [
     question: { en: "What is automated in Rooted?", ru: "Что в Rooted автоматизировано?" },
     keywords: ["automat", "automatic", "auto", "manual", "ai", "smart", "автомат", "авто", "вручную", "умн", "ии", "avtomat"],
     answer: {
-      en: "Quite a lot: tree IDs are generated automatically and never reused; QR codes are created for every passport; GPS is filled in from the phone; the health grade is calculated from the checklist; duplicates are detected automatically within 5 meters; already-known trees are pulled from OpenStreetMap; trees with poor health or 60+ days without a check-up are flagged; a watering list is built automatically from water-stress reports; and survival statistics and charts update live.",
-      ru: "Многое: ID деревьев генерируются автоматически и никогда не повторяются; QR-код создаётся для каждого паспорта; GPS подставляется с телефона; оценка здоровья считается по чек-листу; дубликаты в радиусе 5 метров определяются автоматически; уже известные деревья подтягиваются из OpenStreetMap; деревья в плохом состоянии или без проверки 60+ дней отмечаются сами; список полива собирается автоматически из отметок о нехватке воды; статистика выживаемости и графики обновляются в реальном времени.",
+      en: "Quite a lot: tree IDs are generated automatically and never reused; QR codes are created for every passport; GPS is filled in from the phone; the health grade is calculated from the checklist; duplicates are detected automatically within 5 meters; already-known trees are pulled from OpenStreetMap; trees with poor health or 60+ days without a check-up are flagged; a watering list is built automatically from water-stress check-ups, neighbors' QR reports and the weather forecast; printable QR tags for all trees are generated in one click; and survival statistics and charts update live.",
+      ru: "Многое: ID деревьев генерируются автоматически и никогда не повторяются; QR-код создаётся для каждого паспорта; GPS подставляется с телефона; оценка здоровья считается по чек-листу; дубликаты в радиусе 5 метров определяются автоматически; уже известные деревья подтягиваются из OpenStreetMap; деревья в плохом состоянии или без проверки 60+ дней отмечаются сами; список полива собирается автоматически из проверок, жалоб горожан по QR и прогноза погоды; QR-бирки для всех деревьев печатаются одной кнопкой; статистика выживаемости и графики обновляются в реальном времени.",
     },
   },
   {
@@ -118,8 +118,44 @@ export const assistantEntries: AssistantEntry[] = [
     question: { en: "Tashkent is short of water. How do you keep trees alive?", ru: "В Ташкенте не хватает воды. Как вы сохраняете деревья?" },
     keywords: ["water", "drought", "dry", "irrigat", "aryk", "drip", "shortage", "thirst", "вод", "полив", "засух", "сух", "арык", "капель", "нехват", "дефицит", "suv", "sug'or", "qurg'oq"],
     answer: {
-      en: "We treat water as the scarcest resource, so Rooted waters smart, not more. 1) Every check-up records water stress and soil dryness, and the map automatically builds a 'Watering list': volunteers carry water only to trees that need it, with a walking route to each one, instead of watering everything on a fixed schedule. 2) Every tree records its irrigation method (drip, aryk channel, hand watering, rain only), so our survival analytics show which method keeps trees alive with the least water. 3) We prefer drought-tolerant local species such as Zeravshan juniper, Caucasian hackberry and Sogdian ash, and we recommend mulch around the trunk to cut evaporation. 4) Drip lines and aryk channels are better than hoses because water goes straight to the roots.",
-      ru: "Мы считаем воду самым дефицитным ресурсом, поэтому Rooted поливает умнее, а не больше. 1) При каждой проверке отмечается нехватка воды и сухость почвы, и карта автоматически собирает «Список полива»: волонтёры несут воду только к деревьям, которым она нужна, с пешим маршрутом к каждому, а не поливают всё подряд по расписанию. 2) У каждого дерева записан способ полива (капельный, арык, вручную, только дождь), поэтому аналитика выживаемости показывает, какой способ сохраняет деревья с наименьшим расходом воды. 3) Мы выбираем засухоустойчивые местные виды: арчу зеравшанскую, каркас кавказский, ясень согдийский, и советуем мульчировать приствольный круг, чтобы снизить испарение. 4) Капельный полив и арыки лучше шланга: вода идёт прямо к корням.",
+      en: "We treat water as the scarcest resource, so Rooted waters smart, not more. 1) Every check-up records water stress and soil dryness, and the map automatically builds a 'Watering list': volunteers carry water only to trees that need it, with a walking route to each one, instead of watering everything on a fixed schedule; a live weather forecast raises a heat alert or tells them to skip a round before rain. 2) Every tree records its irrigation method (drip, aryk channel, hand watering, rain only), so our survival analytics show which method keeps trees alive with the least water. 3) We prefer drought-tolerant local species such as Zeravshan juniper, Caucasian hackberry and Sogdian ash, and we recommend mulch around the trunk to cut evaporation. 4) Drip lines and aryk channels are better than hoses because water goes straight to the roots.",
+      ru: "Мы считаем воду самым дефицитным ресурсом, поэтому Rooted поливает умнее, а не больше. 1) При каждой проверке отмечается нехватка воды и сухость почвы, и карта автоматически собирает «Список полива»: волонтёры несут воду только к деревьям, которым она нужна, с пешим маршрутом к каждому, а не поливают всё подряд по расписанию; прогноз погоды предупреждает о жаре или советует пропустить полив перед дождём. 2) У каждого дерева записан способ полива (капельный, арык, вручную, только дождь), поэтому аналитика выживаемости показывает, какой способ сохраняет деревья с наименьшим расходом воды. 3) Мы выбираем засухоустойчивые местные виды: арчу зеравшанскую, каркас кавказский, ясень согдийский, и советуем мульчировать приствольный круг, чтобы снизить испарение. 4) Капельный полив и арыки лучше шланга: вода идёт прямо к корням.",
+    },
+  },
+  {
+    id: "citizens",
+    question: { en: "Can ordinary people help without joining?", ru: "Могут ли обычные люди помочь, не вступая в команду?" },
+    keywords: ["citizen", "people", "public", "neighbor", "passer", "report", "anyone", "community", "горожан", "люди", "житель", "сосед", "прохож", "сообщ", "жалоб", "любой", "сообществ", "fuqaro", "aholi", "xabar"],
+    answer: {
+      en: "Yes, that's how Rooted scales. Every QR tag opens the tree's passport with an 'Is this tree in trouble?' button. Anyone can tap 'looks thirsty', 'broken', 'pests', 'tag missing' or 'cut down' without an account. The report appears instantly in the admin panel, and a 'thirsty' report automatically puts the tree on the public watering list. So thousands of neighbors walking past become our sensors, and volunteers go only where help is needed. Reports are rate-limited to block spam, and contact details stay private.",
+      ru: "Да, именно так Rooted и масштабируется. Каждая QR-бирка открывает паспорт дерева с кнопкой «Дерево в беде?». Любой человек без регистрации может нажать «сохнет», «сломано», «вредители», «нет бирки» или «срубили». Жалоба сразу появляется в админке, а жалоба «сохнет» автоматически ставит дерево в публичный список полива. Тысячи прохожих становятся нашими «датчиками», а волонтёры идут только туда, где нужна помощь. Жалобы ограничены по частоте от спама, контакты видит только команда.",
+    },
+  },
+  {
+    id: "weather",
+    question: { en: "Does Rooted use the weather?", ru: "Учитывает ли Rooted погоду?" },
+    keywords: ["weather", "forecast", "rain", "heat", "temperature", "hot", "погод", "прогноз", "дожд", "жар", "температур", "зной", "ob-havo", "yomg'ir", "issiq"],
+    answer: {
+      en: "Yes. The watering list reads a free live 3-day forecast (Open-Meteo). In a heat wave of 35°C or more it raises a heat alert and tells volunteers to water every young tree early in the morning. When rain is expected, it tells them to skip the routine round and save water. Combined with check-ups and neighbors' reports, volunteers always know where water is needed today.",
+      ru: "Да. Список полива берёт бесплатный прогноз на 3 дня (Open-Meteo) в реальном времени. При жаре от 35°C он показывает тревогу и советует полить все молодые деревья рано утром. Если ожидается дождь, советует пропустить плановый полив и сэкономить воду. Вместе с проверками и жалобами горожан волонтёры всегда знают, где вода нужна именно сегодня.",
+    },
+  },
+  {
+    id: "cities",
+    question: { en: "Can this work in other cities?", ru: "Это может работать в других городах?" },
+    keywords: ["other cit", "another cit", "region", "country", "expand", "replicate", "samarkand", "bukhara", "других город", "другие город", "другом город", "городах", "регион", "стран", "самарканд", "бухар", "boshqa shahar", "viloyat"],
+    answer: {
+      en: "Yes. Nothing is tied to Tashkent except the starting map position. Known trees come from OpenStreetMap, which covers every city in the world; the satellite tree-cover layer is global; tree IDs and QR tags work anywhere; and the weather advice uses the local forecast. A school in Samarkand or Bukhara could run its own copy for free, or join as a new team inside the same system.",
+      ru: "Да. К Ташкенту привязана только стартовая точка карты. Известные деревья берутся из OpenStreetMap, где есть все города мира, спутниковый слой лесов глобальный, ID и QR-бирки работают где угодно, а советы по поливу используют местный прогноз. Школа в Самарканде или Бухаре может бесплатно запустить свою копию или подключиться как новая команда в той же системе.",
+    },
+  },
+  {
+    id: "storage",
+    question: { en: "Where is the data stored? What if the server fails?", ru: "Где хранятся данные? Что если сервер упадёт?" },
+    keywords: ["store", "storage", "server", "backup", "database", "lost", "fail", "down", "cloud", "хран", "сервер", "бэкап", "резерв", "база", "потер", "упад", "облак", "saqla", "server"],
+    answer: {
+      en: "For this pilot, data lives in a SQLite database on our hosting, and the full history can be exported to CSV at any time. For production we planned a managed PostgreSQL database with daily automatic backups, and cloud storage for photos, so nothing is lost on restarts. Tree IDs are permanent and printed on the tags, so even in the worst case every tree can be matched back to its record.",
+      ru: "В пилоте данные хранятся в базе SQLite на нашем хостинге, а полную историю можно в любой момент выгрузить в CSV. Для рабочей версии запланирована управляемая база PostgreSQL с ежедневными автоматическими бэкапами и облачное хранилище для фото, чтобы ничего не терялось при перезапусках. ID деревьев постоянные и напечатаны на бирках, поэтому даже в худшем случае каждое дерево можно связать с его записью.",
     },
   },
   {

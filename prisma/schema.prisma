@@ -69,8 +69,26 @@ model Tree {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
   updates     TreeUpdate[]
+  reports     TreeReport[]
 
   @@index([speciesId])
+}
+
+// Problems reported by anyone who scans a tree's QR tag (no login needed).
+// Contact details stay private: only logged-in admins can read them.
+model TreeReport {
+  id         Int       @id @default(autoincrement())
+  treeId     Int
+  tree       Tree      @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  issue      String    // "needs_water" | "damaged" | "pests" | "tag_missing" | "cut_down" | "other"
+  note       String?
+  contact    String?
+  status     String    @default("open") // "open" | "resolved"
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([status])
+  @@index([treeId])
 }
 
 // Each check-up creates a new TreeUpdate row so the full history is preserved.

@@ -14,6 +14,7 @@ import {
 } from "@/lib/constants";
 import { formatDate, formatNumber } from "@/lib/format";
 import { HealthShape } from "./Badges";
+import { WeatherAdvice } from "./WeatherAdvice";
 import {
   DUPLICATE_RADIUS_M,
   describeKnownTree,
@@ -25,7 +26,7 @@ import {
 
 /** Live OpenStreetMap queries need a close zoom; the built-in city snapshot works from this zoom. */
 const KNOWN_TREES_MIN_ZOOM = 15;
-const SNAPSHOT_MIN_ZOOM = 12;
+const SNAPSHOT_MIN_ZOOM = 11;
 
 /** Global tree canopy (satellite): University of Maryland / Global Forest Watch tiles. */
 const WORLD_CANOPY_TILES =
@@ -120,7 +121,11 @@ export default function PublicTreeMap({
   const [showKnown, setShowKnown] = useState(true);
   const [showCanopy, setShowCanopy] = useState(true);
   const [waterOnly, setWaterOnly] = useState(false);
-  const [snapshotInfo, setSnapshotInfo] = useState<{ count: number; date: string } | null>(null);
+  const [snapshotInfo, setSnapshotInfo] = useState<{
+    count: number;
+    date: string;
+    bbox: [number, number, number, number];
+  } | null>(null);
   const canopyLayerRef = useRef<L.TileLayer | null>(null);
   const [knownCount, setKnownCount] = useState(0);
   const [knownStatus, setKnownStatus] = useState<KnownStatus>("idle");
@@ -150,6 +155,7 @@ export default function PublicTreeMap({
         setSnapshotInfo({
           count: snap.count,
           date: new Date(snap.downloadedAt).toLocaleDateString("en-GB"),
+          bbox: snap.bbox,
         });
       }
     });
@@ -427,6 +433,26 @@ export default function PublicTreeMap({
             className="ml-1 inline-block h-3 w-3 rounded-full border border-[#7a8a80] bg-[#b9c4bc]"
           />
         </label>
+        {snapshotInfo && (
+          <button
+            type="button"
+            onClick={() => {
+              const [s0, w0, n0, e0] = snapshotInfo.bbox;
+              setShowKnown(true);
+              setWaterOnly(false);
+              mapRef.current?.fitBounds(
+                [
+                  [s0 + 0.02, w0 + 0.03],
+                  [n0 - 0.02, e0 - 0.03],
+                ],
+                { padding: [10, 10] }
+              );
+            }}
+            className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-cream hover:bg-forest-light"
+          >
+            Show all {snapshotInfo.count.toLocaleString("en-US")} known trees of Tashkent
+          </button>
+        )}
         <span className="text-xs text-muted">
           {knownStatus === "loading" && "Loading known trees for this area…"}
           {knownStatus === "ok" &&
@@ -472,7 +498,8 @@ export default function PublicTreeMap({
               Show only trees that need water ({thirstyTrees.length})
             </span>
             <span className="block text-xs text-[#33597d]">
-              Found automatically from each check-up: water stress or very dry, cracked soil.
+              Found automatically from check-ups (water stress, cracked soil) and from neighbors&apos;
+              QR reports.
             </span>
           </span>
         </label>
@@ -500,6 +527,7 @@ export default function PublicTreeMap({
           Built automatically from the latest check-ups, so volunteers carry water only where it is
           needed instead of watering every tree on a fixed schedule.
         </p>
+        <WeatherAdvice lat={siteContent.map.center.lat} lng={siteContent.map.center.lng} />
         {thirstyTrees.length === 0 ? (
           <p className="mt-3 text-sm font-bold text-forest">No tree reports water stress right now.</p>
         ) : (
