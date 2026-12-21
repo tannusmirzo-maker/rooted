@@ -1,215 +1,224 @@
+import { headers } from "next/headers";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ClipboardCheck,
-  HeartHandshake,
-  Leaf,
-  MapPin,
-  QrCode,
-  ShieldAlert,
-  Trees,
-} from "lucide-motion";
+import QRCode from "qrcode";
 import { siteContent } from "@/content/siteContent";
-import { getPublicStatsAndProgress } from "@/lib/analytics";
+import { getPublicStatsAndProgress, getTreeSnapshots, type TreeSnapshot } from "@/lib/analytics";
+import { HEALTH_CLASSES, HEALTH_META } from "@/lib/constants";
+import { formatNumber } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
+import { speciesArt } from "@/lib/speciesArt";
+import { HealthBadge, HealthShape } from "@/components/Badges";
+import { Glass } from "@/components/Glass";
 import { ProjectProgressChart } from "@/components/ProjectProgressChart";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
-  const stats = await getPublicStatsAndProgress();
+const copy = siteContent.home;
 
-  const stepIcons = [QrCode, ClipboardCheck, ShieldAlert];
+/** The healthy tree we have followed longest makes the best example. */
+function pickExample(trees: TreeSnapshot[]): TreeSnapshot | undefined {
+  const healthy = trees.filter(
+    (t) => t.latestUpdate.survivalStatus === "alive" && t.latestUpdate.overallHealth === "good"
+  );
+  return (healthy.length ? healthy : trees)
+    .slice()
+    .sort((a, b) => b.updateCount - a.updateCount || a.plantedAt.getTime() - b.plantedAt.getTime())[0];
+}
+
+export default async function HomePage() {
+  const [stats, trees, species] = await Promise.all([
+    getPublicStatsAndProgress(),
+    getTreeSnapshots({ includeAuthor: false }),
+    prisma.species.findMany({ orderBy: { id: "asc" } }),
+  ]);
+
+  const example = pickExample(trees);
+  const requestHeaders = await headers();
+  const origin = `${requestHeaders.get("x-forwarded-proto") ?? "http"}://${requestHeaders.get("host")}`;
+  const [heights, qr] = example
+    ? await Promise.all([
+        prisma.treeUpdate.findMany({
+          where: { treeId: example.id, heightM: { not: null } },
+          orderBy: { recordedAt: "asc" },
+          select: { id: true, recordedAt: true, heightM: true },
+        }),
+        QRCode.toString(`${origin}/trees/${example.treeCode}`, { type: "svg", margin: 0, color: { light: "#0000" } }),
+      ])
+    : [[], ""];
+  const tallest = Math.max(1, ...heights.map((h) => h.heightM ?? 0));
 
   return (
-    <div>
-      {/* Hero section */}
-      <section className="border-b border-sand-dark bg-cream">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 md:grid-cols-12 md:py-16">
-          <div className="md:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-forest/20 bg-mint px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-forest">
-              <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
-              {siteContent.home.heroEyebrow}
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-forest sm:text-5xl">
-              {siteContent.home.heroTitle}
+    <>
+      <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-lawn md:min-h-[min(100svh,900px)] md:justify-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/illustrations/canopy.svg"
+          alt=""
+          fetchPriority="high"
+          className="absolute inset-x-0 bottom-0 -z-10 h-[56%] w-full object-cover object-[88%_50%] md:inset-0 md:h-full md:object-right"
+        />
+
+        <div className="mx-auto w-full max-w-[1400px] px-5 pt-20 sm:px-8 md:pt-16 lg:px-14">
+          <div className="max-w-[21rem] md:max-w-[19rem] lg:max-w-[27rem]">
+            <h1 className="text-[2.5rem] leading-[1.02] text-forest-dark md:text-[2.75rem] lg:text-6xl" style={{ letterSpacing: "-0.042em" }}>
+              {copy.title}
             </h1>
-            <p className="mt-4 max-w-xl text-lg text-ink leading-relaxed">
-              {siteContent.home.heroDescription}
-            </p>
-            <p className="mt-3 text-sm font-bold text-terracotta">
-              {siteContent.brand.oneLineMission}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link data-motion-icon-group href="/map" className="btn-primary">
-                <MapPin className="h-5 w-5" aria-hidden="true" />
-                {siteContent.home.primaryCta}
+            <p className="mt-4 text-pretty text-lg leading-snug text-forest-dark lg:mt-6 lg:text-xl lg:leading-snug">{copy.intro}</p>
+            <div className="mt-6 flex flex-wrap gap-2.5 lg:mt-8">
+              <Link href="/map" className="btn-primary">
+                {copy.primaryCta}
               </Link>
-              <Link data-motion-icon-group href="/volunteer" className="btn-secondary">
-                <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-                {siteContent.home.secondaryCta}
+              <Link href="/volunteer" className="btn-secondary !bg-white/55 hover:!bg-white/80">
+                {copy.secondaryCta}
               </Link>
             </div>
           </div>
-
-          <div className="md:col-span-5">
-            <div className="paper-card overflow-hidden p-3 bg-[#fbf7f0]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/illustrations/hero-park.svg"
-                alt="Hand-crafted illustration of trees in a Tashkent park with an aryk stream and hanging tree passport QR tag"
-                className="w-full h-auto rounded-xl"
-              />
-              <p className="mt-2.5 text-center text-xs text-muted">
-                Demo field site: Alisher Navoi National Park (Milliy Bog&apos;), Tashkent
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* What is a tree passport? 3 simple steps */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold text-forest sm:text-4xl">
-            {siteContent.home.stepsHeading}
-          </h2>
-          <p className="mt-3 text-base text-muted leading-relaxed">
-            {siteContent.home.stepsSubheading}
-          </p>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {siteContent.home.steps.map((step, idx) => {
-            const Icon = stepIcons[idx] ?? Leaf;
-            return (
-              <div key={step.number} className="paper-card flex flex-col p-6">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-mint text-forest">
-                    <Icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <span className="font-serif text-3xl font-bold text-terracotta/55">
-                    {step.number}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-2xl font-bold text-forest">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-base text-muted leading-relaxed">
-                  {step.description}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Project in numbers (live from SQLite) */}
-      <section className="border-y border-sand-dark bg-mint/65">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <h2 className="text-3xl font-bold text-forest sm:text-4xl">
-                {siteContent.home.statsHeading}
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                {siteContent.home.statsNote}
-              </p>
-            </div>
-            <Link data-motion-icon-group
-              href="/map"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
-            >
-              See every tree on the map
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        {example && (
+          <Glass
+            lens
+            className="mx-5 mb-28 mt-auto rounded-[28px] md:!absolute md:bottom-24 md:right-5 md:m-0 md:w-[352px] lg:right-14"
+          >
+            <Link href={`/trees/${example.treeCode}`} className="block rounded-[28px] p-4 text-ink">
+              <span className="flex items-center gap-3.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={speciesArt(example.species.code)} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold leading-tight">{example.species.commonName}</span>
+                  <span className="block leading-snug">{example.species.scientificName}</span>
+                </span>
+              </span>
+              <span className="mt-3.5 flex items-center justify-between gap-3 text-[15px] font-medium">
+                <span className="whitespace-nowrap tabular-nums">{example.treeCode}</span>
+                <span>{formatNumber(example.latestUpdate.heightM, "m")}</span>
+                <HealthBadge health={example.latestUpdate.overallHealth} />
+              </span>
             </Link>
-          </div>
-
-          <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="paper-card p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
-                <Trees className="h-4 w-4 text-forest" aria-hidden="true" />
-                Trees registered
-              </div>
-              <div className="mt-2 font-serif text-4xl font-extrabold text-forest sm:text-5xl">
-                {stats.totalTrees}
-              </div>
-            </div>
-
-            <div className="paper-card p-5 sm:p-6">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                Trees alive
-              </div>
-              <div className="mt-2 font-serif text-4xl font-extrabold text-teal-dark sm:text-5xl">
-                {stats.survivalRate}%
-              </div>
-              <p className="mt-1 text-xs text-muted">
-                {stats.aliveTrees} of {stats.totalTrees} living (incl. transplanted)
-              </p>
-            </div>
-
-            <div className="paper-card p-5 sm:p-6">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                Species tracked
-              </div>
-              <div className="mt-2 font-serif text-4xl font-extrabold text-forest sm:text-5xl">
-                {stats.totalSpecies}
-              </div>
-            </div>
-
-            <div className="paper-card p-5 sm:p-6">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                Field updates logged
-              </div>
-              <div className="mt-2 font-serif text-4xl font-extrabold text-terracotta sm:text-5xl">
-                {stats.totalUpdates}
-              </div>
-            </div>
-          </div>
-        </div>
+          </Glass>
+        )}
       </section>
 
-      {/* Project progress chart */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="paper-card p-6 sm:p-8">
-          <div className="mb-6 max-w-2xl">
-            <h2 className="text-3xl font-bold text-forest">
-              {siteContent.home.progressHeading}
-            </h2>
-            <p className="mt-2 text-base text-muted">
-              {siteContent.home.progressDescription}
+      <p className="wrap pt-4 text-sm text-muted">
+        {copy.pictureCredit}{" "}
+        <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-2 hover:text-ink">
+          OpenStreetMap
+        </a>
+        .
+      </p>
+
+      {example && (
+        <section className="wrap py-16 md:py-24">
+          <h2 className="heading">{copy.stepsHeading}</h2>
+          <div className="mt-8 grid gap-10 md:mt-10 md:grid-cols-3 md:gap-8">
+            <div>
+              <div className="flex h-60 items-center justify-center overflow-hidden rounded-3xl bg-lawn">
+                <div className="w-40 -rotate-6 rounded-xl bg-white px-4 pb-3 pt-2.5 shadow-[14px_18px_0_-2px_rgb(44_74_31/0.3)]">
+                  <span className="mx-auto mb-2.5 block h-3.5 w-3.5 rounded-full bg-lawn shadow-[inset_1px_2px_0_rgb(44_74_31/0.35)]" />
+                  <div className="text-forest-dark [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: qr }} aria-hidden="true" />
+                  <p className="mt-2 whitespace-nowrap text-center text-xs font-semibold tabular-nums">{example.treeCode}</p>
+                </div>
+              </div>
+              <h3 className="mt-5 text-xl">{copy.steps.tag.title}</h3>
+              <p className="mt-1.5 text-muted">{copy.steps.tag.description}</p>
+            </div>
+
+            <div>
+              <div className="flex h-60 flex-col rounded-3xl bg-forest p-5 text-white">
+                <p className="text-sm text-white/80">Height of {example.treeCode}</p>
+                <ol className="mt-3 flex min-h-0 flex-1 items-end gap-2.5">
+                  {heights.slice(-4).map((h) => (
+                    <li key={h.id} className="flex h-full flex-1 flex-col justify-end text-center">
+                      <span className="text-[15px] font-semibold tabular-nums">{formatNumber(h.heightM, "m")}</span>
+                      <span
+                        className="mt-1.5 rounded-t-lg bg-lawn"
+                        style={{ height: `${((h.heightM ?? 0) / tallest) * 58}%` }}
+                      />
+                      <span className="mt-2 text-[13px] text-white/80">
+                        {h.recordedAt.toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" })}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <h3 className="mt-5 text-xl">{copy.steps.check.title}</h3>
+              <p className="mt-1.5 text-muted">{copy.steps.check.description}</p>
+            </div>
+
+            <div>
+              <ul className="flex h-60 flex-col justify-center gap-1 rounded-3xl bg-surface px-6">
+                {HEALTH_CLASSES.map((health) => (
+                  <li key={health} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
+                    <HealthShape health={health} size={24} />
+                    <span className="font-medium">{HEALTH_META[health].label}</span>
+                    <span className="ml-auto text-muted tabular-nums">
+                      {trees.filter((t) => t.latestUpdate.overallHealth === health).length}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mt-5 text-xl">{copy.steps.flag.title}</h3>
+              <p className="mt-1.5 text-muted">{copy.steps.flag.description}</p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="bg-surface py-16 md:py-24">
+        <div className="wrap grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+          <div>
+            <p className="text-[5.5rem] font-semibold leading-[0.85] text-forest md:text-[8rem]" style={{ letterSpacing: "-0.06em" }}>
+              {stats.aliveTrees}
+              <span className="text-forest/35">/{stats.totalTrees}</span>
+            </p>
+            <h2 className="heading mt-5">trees are still alive</h2>
+            <p className="mt-3 max-w-sm text-muted">
+              {stats.totalSpecies} species, {stats.totalUpdates} check-ups so far.
             </p>
           </div>
           <ProjectProgressChart data={stats.progressSeries} />
         </div>
       </section>
 
-      {/* Volunteer call-to-action */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="rounded-3xl border-2 border-forest bg-forest p-8 text-cream sm:p-10 md:flex md:items-center md:justify-between md:gap-8">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold text-cream">
-              {siteContent.home.ctaBannerTitle}
-            </h2>
-            <p className="mt-3 text-base text-cream/90 leading-relaxed">
-              {siteContent.home.ctaBannerText}
-            </p>
+      <section className="wrap py-16 md:py-24">
+        <h2 className="heading">{copy.speciesHeading}</h2>
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-10 md:grid-cols-3 md:gap-x-6">
+          {species.slice(0, 6).map((sp) => (
+            <li key={sp.id}>
+              <Link href={`/map?species=${sp.id}`} className="group block">
+                <span className="block overflow-hidden rounded-3xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={speciesArt(sp.code)}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-cover transition duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                </span>
+                <span className="mt-3 flex items-baseline justify-between gap-2">
+                  <span className="font-semibold leading-snug md:text-lg">{sp.localName ?? sp.commonName}</span>
+                  <span className="text-muted tabular-nums">
+                    {trees.filter((t) => t.species.id === sp.id).length}
+                  </span>
+                </span>
+                <span className="block leading-snug text-[15px] text-muted">{sp.scientificName}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-lawn">
+        <div className="wrap flex flex-col gap-6 py-14 md:flex-row md:items-center md:justify-between md:py-20">
+          <div className="max-w-xl">
+            <h2 className="heading text-forest-dark">{copy.volunteerTitle}</h2>
+            <p className="mt-3 text-lg text-forest-dark">{copy.volunteerText}</p>
           </div>
-          <div className="mt-6 flex shrink-0 flex-wrap gap-3 md:mt-0">
-            <Link
-              href="/volunteer"
-              className="btn-accent"
-            >
-              Become a volunteer
-            </Link>
-            <Link
-              href="/about"
-              className="inline-flex items-center justify-center rounded-xl border-2 border-cream/50 px-5 py-3 text-base font-bold text-cream transition hover:bg-cream hover:text-forest"
-            >
-              About us
-            </Link>
-          </div>
+          <Link href="/volunteer" className="btn-primary self-start md:self-auto">
+            {copy.secondaryCta}
+          </Link>
         </div>
       </section>
-    </div>
+    </>
   );
 }

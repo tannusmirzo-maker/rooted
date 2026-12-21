@@ -23,43 +23,31 @@ export const siteContent = {
   },
 
   home: {
-    heroEyebrow: "Student Environmental Project · Frozen Horse House",
-    heroTitle: "Give every tree a passport so it grows up safe.",
-    heroDescription:
-      "Rooted tracks every tree our student team plants or restores in Tashkent. Each tree gets a unique ID, a QR tag, and a living health record updated by volunteers standing right beside it.",
-    primaryCta: "Explore the Tree Map",
-    secondaryCta: "Join as a Volunteer",
-    stepsHeading: "What is a tree passport?",
-    stepsSubheading:
-      "Just like a passport keeps track of a person's journey, a tree passport helps our community protect urban trees through hot summers, drought, and city growth.",
-    steps: [
-      {
-        number: "01",
-        title: "Register & tag",
-        description:
-          "When we plant or restore a tree, it receives a permanent ID such as PLAORI-2025-0007 and a weather-proof QR tag linking straight to its public page.",
+    title: "A passport for every tree we plant in Tashkent",
+    intro:
+      "Scan the tag on a tree to see its species, its age and how it was doing at the last check-up.",
+    primaryCta: "Open the map",
+    secondaryCta: "Volunteer",
+    pictureCredit: "This is Amir Temur Square from above, drawn from the real trees mapped in",
+    stepsHeading: "How a passport works",
+    steps: {
+      tag: {
+        title: "Tagged on planting day",
+        description: "The tree gets a permanent ID and a QR tag that opens its public page.",
       },
-      {
-        number: "02",
-        title: "Check in over time",
-        description:
-          "Volunteers return each season to record height, trunk circumference, watering, soil, and a simple leaf health checklist right from a phone.",
+      check: {
+        title: "Measured every season",
+        description: "Volunteers record height, trunk, leaves, soil and water stress from a phone.",
       },
-      {
-        number: "03",
-        title: "Spot risks early",
-        description:
-          "Our map and analysis highlight trees showing drought stress, pests, or overdue check-ups so the team can act before a tree is lost.",
+      flag: {
+        title: "Flagged when it struggles",
+        description: "Poor health or a missed check-up tells the team which tree to visit first.",
       },
-    ],
-    statsHeading: "The project in numbers",
-    statsNote: "Calculated live from our database of registered tree passports.",
-    progressHeading: "Project progress over time",
-    progressDescription:
-      "Cumulative trees registered each month compared with how many of those trees are still alive today.",
-    ctaBannerTitle: "Want to water, measure, or plant with us?",
-    ctaBannerText:
-      "No botany degree needed — we teach you how to use the measuring tape, read leaf stress, and log updates in 10 minutes.",
+    },
+    speciesHeading: "What we plant",
+    volunteerTitle: "Help look after them",
+    volunteerText:
+      "You don't need to know anything about trees to join, we'll show you how to measure one and check its health in about 10 minutes.",
   },
 
   about: {
