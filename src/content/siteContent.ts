@@ -190,8 +190,6 @@ export const siteContent = {
   },
 
   footer: {
-    note: "Built by students of Frozen Horse House · Demo data marked clearly for replacement.",
-    publicPrivacyLine:
-      "Public pages never display volunteer or admin personal information.",
+    note: "This is a student project in Tashkent, and the trees and measurements shown are demo data.",
   },
 } as const;

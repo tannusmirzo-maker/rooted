@@ -2,121 +2,83 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { Menu, ShieldCheck, Sprout, X } from "lucide-motion";
+import { HandHeart, House, Info, Map } from "lucide-motion";
 import { siteContent } from "@/content/siteContent";
+import { Glass } from "./Glass";
+import { Mark } from "./Mark";
 
-const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/map", label: "Tree Map" },
-  { href: "/about", label: "About Us" },
+const LINKS = [
+  { href: "/map", label: "Map" },
   { href: "/volunteer", label: "Volunteer" },
+  { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
+];
+
+const TABS = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/map", label: "Map", icon: Map },
+  { href: "/volunteer", label: "Volunteer", icon: HandHeart },
+  { href: "/about", label: "About", icon: Info },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  // A tree's passport belongs to the map section.
+  const current = pathname.startsWith("/trees") ? "/map" : pathname;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-sand-dark bg-cream/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-        <Link data-motion-icon-group
+    <>
+      <header className="no-print pointer-events-none absolute inset-x-0 top-0 z-40 px-5 pt-4 md:fixed md:px-6">
+        <Link
           href="/"
-          className="flex items-center gap-2.5 text-forest hover:opacity-90"
-          onClick={() => setMenuOpen(false)}
+          className={`pointer-events-auto inline-flex min-h-[44px] items-center gap-2 text-lg font-semibold text-forest md:hidden ${
+            pathname === "/map" ? "glass -ml-2 rounded-full pl-3 pr-4" : ""
+          }`}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-cream shadow-card">
-            <Sprout className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="leading-tight">
-            <span className="block font-serif text-2xl font-bold tracking-tight">
-              {siteContent.brand.name}
-            </span>
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-muted">
-              {siteContent.brand.teamName}
-            </span>
-          </span>
+          <Mark />
+          {siteContent.brand.name}
         </Link>
 
-        {/* Desktop navigation */}
-        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-bold transition ${
-                  active
-                    ? "bg-mint text-forest"
-                    : "text-ink hover:bg-sand/70 hover:text-forest"
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
-          <Link data-motion-icon-group
-            href="/admin"
-            className="ml-2 inline-flex items-center gap-1.5 rounded-xl border border-forest/30 bg-[#fbf7f0] px-3.5 py-2 text-sm font-bold text-forest transition hover:bg-forest hover:text-cream"
-          >
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Admin
+        <Glass
+          as="nav"
+          lens
+          aria-label="Main"
+          className="pointer-events-auto mx-auto hidden h-14 w-fit items-center rounded-full pl-4 pr-1.5 md:flex"
+        >
+          <Link href="/" className="mr-6 flex items-center gap-2 text-lg font-semibold text-forest-dark">
+            <Mark />
+            {siteContent.brand.name}
           </Link>
-        </nav>
-
-        {/* Mobile menu button */}
-        <button data-motion-icon-group
-          type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sand-dark bg-[#fbf7f0] text-forest md:hidden"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-        >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {/* Mobile navigation drawer */}
-      {menuOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="border-t border-sand-dark bg-[#fbf7f0] px-4 pb-4 pt-2 md:hidden"
-        >
-          <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => {
-              const active =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`rounded-xl px-4 py-3 text-base font-bold ${
-                    active ? "bg-mint text-forest" : "text-ink hover:bg-sand/60"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-            <Link data-motion-icon-group
-              href="/admin"
-              onClick={() => setMenuOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-forest px-4 py-3 text-base font-bold text-cream"
+          {LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={current === href ? "page" : undefined}
+              className="flex h-11 items-center rounded-full px-4 text-[15px] font-medium text-ink transition-colors hover:bg-white/40 aria-[current]:bg-white/75"
             >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              Team Admin Login
+              {label}
             </Link>
-          </div>
-        </nav>
-      )}
-    </header>
+          ))}
+        </Glass>
+      </header>
+
+      <Glass
+        as="nav"
+        aria-label="Main"
+        className="no-print !fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 right-[84px] z-40 flex h-[62px] rounded-full p-1 md:!hidden"
+      >
+        {TABS.map(({ href, label, icon: Icon }) => (
+          <Link data-motion-icon-group
+            key={href}
+            href={href}
+            aria-current={current === href ? "page" : undefined}
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium text-ink/80 transition-colors aria-[current]:bg-white/75 aria-[current]:text-forest"
+          >
+            <Icon className="h-[22px] w-[22px]" strokeWidth={1.9} aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </Glass>
+    </>
   );
 }
