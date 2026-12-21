@@ -1,84 +1,56 @@
-import { Clock, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from "lucide-motion";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { siteContent } from "@/content/siteContent";
+
+export const metadata: Metadata = { title: "Contact" };
+
+const contact: Record<keyof typeof siteContent.contact, string> = siteContent.contact;
+
+const CHANNELS = [
+  { label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+  { label: "Phone", value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, "")}` },
+  { label: "Telegram", value: contact.telegram && `@${contact.telegram}`, href: `https://t.me/${contact.telegram}` },
+  {
+    label: "Instagram",
+    value: contact.instagram && `@${contact.instagram}`,
+    href: `https://www.instagram.com/${contact.instagram}`,
+  },
+];
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 space-y-8">
-      <header>
-        <h1 className="text-4xl font-extrabold text-forest">
-          {siteContent.contact.pageTitle}
-        </h1>
-        <p className="mt-3 max-w-2xl text-base text-muted leading-relaxed">
-          {siteContent.contact.intro}
-        </p>
-      </header>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="paper-card p-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-forest">
-            <Mail className="h-5 w-5" aria-hidden="true" />
+    <div className="wrap page grid gap-12 md:grid-cols-[3fr_2fr] md:gap-16">
+      <div>
+        <h1 className="title">{contact.pageTitle}</h1>
+        <dl className="mt-8 border-t border-line">
+          {CHANNELS.map(({ label, value, href }) => (
+            <div key={label} className="flex items-baseline justify-between gap-6 border-b border-line py-4 text-lg">
+              <dt className="text-muted">{label}</dt>
+              <dd className="min-w-0 break-words text-right">
+                {value ? (
+                  <a href={href} className="link">
+                    {value}
+                  </a>
+                ) : (
+                  <span className="text-muted">Not added yet</span>
+                )}
+              </dd>
+            </div>
+          ))}
+          <div className="flex items-baseline justify-between gap-6 border-b border-line py-4 text-lg">
+            <dt className="text-muted">Where we work</dt>
+            <dd className="max-w-xs text-right">{contact.site}</dd>
           </div>
-          <h2 className="mt-4 text-xl font-bold text-forest">Email</h2>
-          <p className="mt-1 text-lg font-bold text-terracotta">
-            {siteContent.contact.email}
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            Placeholder — edit <code>src/content/siteContent.ts</code> to add your real team email.
-          </p>
-        </div>
-
-        <div className="paper-card p-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-forest">
-            <Phone className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 text-xl font-bold text-forest">Phone</h2>
-          <p className="mt-1 text-lg font-bold text-terracotta">
-            {siteContent.contact.phone}
-          </p>
-          <p className="mt-2 text-xs text-muted">
-            Placeholder — replace with a team coordinator phone number if you wish.
-          </p>
-        </div>
-
-        <div className="paper-card p-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-forest">
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 text-xl font-bold text-forest">Social Media</h2>
-          <ul className="mt-2 space-y-1.5 text-sm text-ink">
-            <li>
-              <strong>Telegram:</strong>{" "}
-              <span className="font-bold text-terracotta">{siteContent.contact.telegram}</span>
-            </li>
-            <li>
-              <strong>Instagram:</strong>{" "}
-              <span className="font-bold text-terracotta">{siteContent.contact.instagram}</span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="paper-card p-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-mint text-forest">
-            <MapPin className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <h2 className="mt-4 text-xl font-bold text-forest">Field Site</h2>
-          <p className="mt-2 text-sm text-ink">{siteContent.contact.address}</p>
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            {siteContent.contact.officeHours}
-          </p>
-        </div>
+        </dl>
       </div>
 
-      <div className="rounded-2xl border border-teal/35 bg-mint p-6 flex items-start gap-3">
-        <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-forest" aria-hidden="true" />
-        <div>
-          <h2 className="text-lg font-bold text-forest">Spotted a tree in danger?</h2>
-          <p className="mt-1 text-sm text-ink leading-relaxed">
-            {siteContent.contact.safetyTip}
-          </p>
-        </div>
-      </div>
+      <aside className="self-start rounded-3xl bg-lawn p-6 text-forest-dark sm:p-8 md:mt-24">
+        <h2 className="text-2xl text-forest-dark">{contact.reportTitle}</h2>
+        <p className="mt-2">{contact.reportText}</p>
+        <Link href="/map" className="btn-primary mt-6">
+          Find the tree
+        </Link>
+      </aside>
     </div>
   );
 }

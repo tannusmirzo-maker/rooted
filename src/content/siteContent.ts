@@ -4,8 +4,8 @@
  * Edit this single file to update text, project history, contact placeholders,
  * and dropdown options without touching any React components.
  *
- * Every placeholder or sample figure is clearly marked with `[EXAMPLE]` or
- * square brackets like `[EMAIL]` so the team can replace them with real data.
+ * Sample text is flagged with `about.isSample`, which shows a notice on the
+ * About page. Contact details are empty until the team fills them in.
  */
 
 export const siteContent = {
@@ -13,11 +13,6 @@ export const siteContent = {
     name: "Rooted",
     teamName: "Frozen Horse House",
     city: "Tashkent, Uzbekistan",
-    tagline: "Every planted tree deserves a name, a record, and care over time.",
-    oneLineMission:
-      "We register, map, and monitor young and restored trees in Tashkent so every sapling gets a real chance to grow into shade for future generations.",
-    inspirationNote:
-      "Inspired by Uzbekistan's tree passport initiative — adapted by students for hands-on local care.",
     description:
       "See the species, age and latest check-up of every tree Frozen Horse House has planted in Tashkent.",
   },
@@ -53,63 +48,57 @@ export const siteContent = {
   about: {
     pageTitle: "About Frozen Horse House",
     intro:
-      "[EXAMPLE] Frozen Horse House is a student-led environmental group based in Tashkent, Uzbekistan. We started Rooted after noticing that planting saplings is only half the story — without follow-up watering and monitoring, many young city trees struggle during their first two summers.",
-    disclaimer:
-      "All story paragraphs and past-project figures on this page are clearly marked [EXAMPLE] placeholders. Replace them in src/content/siteContent.ts with your team's real facts.",
-    missionTitle: "Our mission & goals",
+      "We're a student environmental group in Tashkent, and we started Rooted because a lot of young trees in the city dry out in their first two summers when nobody waters or checks on them.",
+    /** Set to false once the goals, plans and projects below are the team's real ones. */
+    isSample: true,
+    sampleNote: "The story, plans and projects on this page are sample text until the team adds its own.",
+    goalsTitle: "What we want to do",
     goals: [
       {
-        title: "Monitor survival, not just planting",
-        description:
-          "[EXAMPLE] Track every planted sapling for at least 3 years so our team measures real living canopy, not just holes dug on planting day.",
+        title: "Count the trees that live",
+        description: "Follow every sapling for at least three years after it's planted.",
       },
       {
-        title: "Learn what works in Tashkent's climate",
+        title: "Learn what works here",
         description:
-          "[EXAMPLE] Compare native and shade-tolerant species, planting methods, and irrigation types (aryk channels, drip lines, hand watering) using real field data.",
+          "Compare species, planting methods and watering (aryk channels, drip lines, by hand) using our own field data.",
       },
       {
-        title: "Make tree care open to neighbors",
-        description:
-          "[EXAMPLE] Give anyone walking past a tagged tree a simple QR passport page to see what species it is, when it was planted, and how it is doing.",
+        title: "Let neighbours in",
+        description: "Anyone passing a tagged tree can see what it is and report a problem.",
       },
     ],
-    futurePlansTitle: "Plans for the future",
-    futurePlans: [
-      "[EXAMPLE] Expand monitoring from 1 demo park to 3 school yards and neighborhood mahallas across Tashkent.",
-      "[EXAMPLE] Test summer mulching vs. unmulched basins on young chinar and mulberry saplings to reduce water loss.",
-      "[EXAMPLE] Print durable QR tags in Uzbek, Russian, and English so more local residents can read tree passports.",
-      "[EXAMPLE] Share anonymized seasonal survival reports with local eco-clubs and city greening volunteers.",
+    plansTitle: "What's next",
+    plans: [
+      "Go from one park to three school yards and mahallas.",
+      "Test mulched against bare basins on young chinar and mulberry.",
+      "Print tags in Uzbek, Russian and English.",
+      "Share seasonal survival reports with local eco-clubs.",
     ],
-    pastProjectsTitle: "Projects we already completed",
-    pastProjects: [
+    projectsTitle: "So far",
+    projects: [
       {
-        period: "[EXAMPLE] Autumn 2024",
-        title: "[EXAMPLE] School Yard Shade Belt",
-        location: "[EXAMPLE] Chilonzor District, Tashkent",
-        treesPlanted: "[EXAMPLE] 18 saplings",
-        notes:
-          "[EXAMPLE] First student trial planting with handwritten paper checklists that later inspired the Rooted web app.",
+        period: "Autumn 2024",
+        title: "School yard shade belt",
+        location: "Chilonzor",
+        result: "18 saplings",
+        notes: "This was our first planting, and the paper checklists we used for it later turned into Rooted.",
       },
       {
-        period: "[EXAMPLE] Spring 2025",
-        title: "[EXAMPLE] Aryk Bank Restoration Pilot",
-        location: "[EXAMPLE] Milliy Bog' perimeter path",
-        treesPlanted: "[EXAMPLE] 24 trees restored & tagged",
-        notes:
-          "[EXAMPLE] Mapped existing young ash, mulberry, and hackberry trees and tested summer hand-watering schedules.",
+        period: "Spring 2025",
+        title: "Aryk bank restoration",
+        location: "Milliy Bog'",
+        result: "24 trees tagged",
+        notes: "Mapped young ash, mulberry and hackberry, and tried out summer hand-watering.",
       },
       {
-        period: "[EXAMPLE] Autumn 2025",
-        title: "[EXAMPLE] Park Micro-Forest Workshop",
-        location: "[EXAMPLE] Yakkasaroy District, Tashkent",
-        treesPlanted: "[EXAMPLE] 15 native seedlings",
-        notes:
-          "[EXAMPLE] Invited 30 students and neighbors to practice trunk circumference, crown width, and drought-stress checks.",
+        period: "Autumn 2025",
+        title: "Micro-forest workshop",
+        location: "Yakkasaroy",
+        result: "15 seedlings",
+        notes: "30 students and neighbours practised measuring trees and spotting drought stress.",
       },
     ],
-    noteOnData:
-      "Note: The 20 trees currently shown on the interactive map are demo records inside Alisher Navoi National Park (Milliy Bog') for classroom presentation.",
   },
 
   map: {
@@ -122,19 +111,17 @@ export const siteContent = {
   },
 
   volunteer: {
-    pageTitle: "Join Our Planting & Care Team",
+    pageTitle: "Volunteer with us",
     intro:
-      "We organize weekend planting mornings, summer watering rounds, and tree check-up walks in Tashkent. Fill out this form and our coordinator will get in touch.",
-    privacyNote:
-      "Privacy promise: Your name, phone number, and email are only visible to logged-in Rooted admins. They never appear on the public website.",
-    thankYouTitle: "Thank you for raising your hand!",
-    thankYouBody:
-      "We saved your volunteer application. A coordinator from Frozen Horse House will reach out using the contact details you shared before our next park action.",
+      "We plant on weekend mornings, water through the summer and check on the trees every season, so leave your details if you'd like to join and a coordinator will get in touch.",
+    privacyNote: "Only the Rooted team can see what you send.",
+    thankYouTitle: "Thank you, we've got it",
+    thankYouBody: "A coordinator will contact you before the next planting or check-up day.",
     ageGroups: [
       "Under 16 (with parent/teacher)",
-      "16–18 (high school)",
-      "19–25 (university / young adult)",
-      "26–40",
+      "16 to 18 (high school)",
+      "19 to 25 (university / young adult)",
+      "26 to 40",
       "41+",
     ],
     districts: [
@@ -162,17 +149,19 @@ export const siteContent = {
   },
 
   contact: {
-    pageTitle: "Contact Frozen Horse House",
-    intro:
-      "Questions about a tagged tree, school partnerships, or volunteering? Reach out using the placeholders below (replace them in src/content/siteContent.ts).",
-    email: "[EMAIL]",
-    phone: "[PHONE]",
-    telegram: "[TELEGRAM_LINK]",
-    instagram: "[INSTAGRAM_HANDLE]",
-    address: "[EXAMPLE] Tashkent, Uzbekistan — Alisher Navoi National Park (Milliy Bog') field site",
-    officeHours: "[EXAMPLE] Student team replies usually within 2–3 days after classes.",
-    safetyTip:
-      "Notice a damaged tree tag, illegal pruning, or severe drought stress on a park tree? Send us the Tree ID (for example, PLAORI-2025-0001) and a quick photo.",
+    pageTitle: "Contact",
+    /**
+     * Fill these in and the page turns them into links. Anything left empty
+     * shows as "Not added yet".
+     */
+    email: "", // name@example.com
+    phone: "", // +998 90 123 45 67
+    telegram: "", // username, without @
+    instagram: "", // username, without @
+    site: "Alisher Navoi National Park (Milliy Bog'), Tashkent",
+    reportTitle: "Is a tree in trouble?",
+    reportText:
+      "Scan its tag or find it on the map, then send a report from its page without making an account.",
   },
 
   footer: {

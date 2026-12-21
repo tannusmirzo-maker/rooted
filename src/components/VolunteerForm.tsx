@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CircleCheck, HeartHandshake, Shield } from "lucide-motion";
+import Link from "next/link";
 import { siteContent } from "@/content/siteContent";
 
 export function VolunteerForm() {
@@ -26,7 +26,7 @@ export function VolunteerForm() {
     setError(null);
 
     if (!consent) {
-      setError("Please check the consent box so our team knows we can contact you.");
+      setError("Tick the box so we know we can contact you.");
       return;
     }
 
@@ -49,12 +49,12 @@ export function VolunteerForm() {
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Something went wrong. Please check your answers.");
+        setError(json.error ?? "Something went wrong, please check your answers.");
         return;
       }
       setSubmitted(true);
     } catch {
-      setError("Could not send your form right now. Please try again.");
+      setError("We couldn't send your form just now, please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -62,55 +62,22 @@ export function VolunteerForm() {
 
   if (submitted) {
     return (
-      <div className="paper-card p-8 text-center">
-        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mint text-forest">
-          <CircleCheck className="h-9 w-9" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 text-3xl font-bold text-forest">
-          {siteContent.volunteer.thankYouTitle}
-        </h2>
-        <p className="mx-auto mt-3 max-w-lg text-base text-muted leading-relaxed">
-          {siteContent.volunteer.thankYouBody}
-        </p>
-        <button
-          type="button"
-          className="btn-secondary mt-6"
-          onClick={() => {
-            setSubmitted(false);
-            setFullName("");
-            setPhone("");
-            setEmail("");
-            setMotivation("");
-            setExperience("");
-            setConsent(false);
-          }}
-        >
-          Submit another application
-        </button>
+      <div className="rounded-3xl bg-lawn p-8 text-forest-dark sm:p-10" role="status">
+        <h2 className="heading text-forest-dark">{siteContent.volunteer.thankYouTitle}</h2>
+        <p className="mt-3 max-w-md text-lg">{siteContent.volunteer.thankYouBody}</p>
+        <Link href="/map" className="btn-primary mt-6">
+          See the trees
+        </Link>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="paper-card p-6 sm:p-8 space-y-5" noValidate>
-      <div className="flex items-start gap-3 rounded-xl border border-teal/30 bg-mint p-4 text-sm text-forest">
-        <Shield className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <p>{siteContent.volunteer.privacyNote}</p>
-      </div>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-xl border border-terracotta bg-[#f7e6de] px-4 py-3 text-sm font-bold text-terracotta-dark"
-        >
-          {error}
-        </div>
-      )}
-
+    <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl bg-surface p-5 sm:p-8" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="vol-name" className="field-label">
-            Full name *
+            Full name
           </label>
           <input
             id="vol-name"
@@ -118,14 +85,13 @@ export function VolunteerForm() {
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="e.g. Dilnoza Karimova"
             className="field-input"
           />
         </div>
 
         <div>
           <label htmlFor="vol-phone" className="field-label">
-            Phone number *
+            Phone
           </label>
           <input
             id="vol-phone"
@@ -140,7 +106,7 @@ export function VolunteerForm() {
 
         <div>
           <label htmlFor="vol-email" className="field-label">
-            Email address *
+            Email
           </label>
           <input
             id="vol-email"
@@ -148,14 +114,13 @@ export function VolunteerForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
             className="field-input"
           />
         </div>
 
         <div>
           <label htmlFor="vol-age" className="field-label">
-            Age group *
+            Age group
           </label>
           <select
             id="vol-age"
@@ -173,7 +138,7 @@ export function VolunteerForm() {
 
         <div>
           <label htmlFor="vol-district" className="field-label">
-            District *
+            District
           </label>
           <select
             id="vol-district"
@@ -191,7 +156,7 @@ export function VolunteerForm() {
 
         <div className="sm:col-span-2">
           <label htmlFor="vol-availability" className="field-label">
-            Availability *
+            When are you free?
           </label>
           <select
             id="vol-availability"
@@ -209,7 +174,7 @@ export function VolunteerForm() {
 
         <div className="sm:col-span-2">
           <label htmlFor="vol-motivation" className="field-label">
-            Why do you want to work with us? *
+            Why do you want to join?
           </label>
           <textarea
             id="vol-motivation"
@@ -217,45 +182,50 @@ export function VolunteerForm() {
             required
             value={motivation}
             onChange={(e) => setMotivation(e.target.value)}
-            placeholder="Tell us what makes urban trees or environmental work important to you."
             className="field-input"
           />
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="vol-experience" className="field-label">
-            Previous experience <span className="font-normal text-muted">(optional)</span>
+            Relevant experience <span className="font-normal text-muted">(optional)</span>
           </label>
           <textarea
             id="vol-experience"
             rows={2}
             value={experience}
             onChange={(e) => setExperience(e.target.value)}
-            placeholder="Any eco-club projects, gardening, mapping, or photography experience — beginners are completely welcome!"
             className="field-input"
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-sand-dark bg-cream/60 p-4 text-sm text-ink">
+          <label className="flex cursor-pointer items-start gap-3 text-[15px]">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-1 h-5 w-5 rounded border-forest accent-forest"
+              className="mt-0.5 h-5 w-5 shrink-0 rounded border-forest accent-forest"
             />
             <span>
-              I agree that team <strong>Frozen Horse House</strong> may store this application
-              and contact me about Rooted tree-planting and care activities. I understand my
-              contact details stay private to project admins. *
+              Frozen Horse House may keep these details and contact me about planting and tree care.{" "}
+              {siteContent.volunteer.privacyNote}
             </span>
           </label>
         </div>
       </div>
 
-      <button data-motion-icon-group type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
-        <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-        {submitting ? "Sending application…" : "Send Volunteer Application"}
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl bg-alert-soft px-4 py-3 text-[15px] font-medium text-alert-dark"
+        >
+          {error}
+        </div>
+      )}
+
+      <button type="submit" disabled={submitting} className="btn-primary w-full sm:w-auto">
+        {submitting ? "Sending…" : "Send"}
       </button>
     </form>
   );

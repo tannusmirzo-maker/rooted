@@ -1,18 +1,16 @@
+import type { Metadata } from "next";
 import { siteContent } from "@/content/siteContent";
 import { VolunteerForm } from "@/components/VolunteerForm";
 
+export const metadata: Metadata = { title: "Volunteer" };
+
 export default function VolunteerPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-6">
-      <header>
-        <h1 className="text-4xl font-extrabold text-forest">
-          {siteContent.volunteer.pageTitle}
-        </h1>
-        <p className="mt-3 text-base text-muted leading-relaxed">
-          {siteContent.volunteer.intro}
-        </p>
+    <div className="wrap page grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+      <header className="lg:sticky lg:top-36 lg:self-start">
+        <h1 className="title">{siteContent.volunteer.pageTitle}</h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{siteContent.volunteer.intro}</p>
       </header>
-
       <VolunteerForm />
     </div>
   );
