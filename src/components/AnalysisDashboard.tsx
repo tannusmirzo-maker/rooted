@@ -53,11 +53,11 @@ export interface AnalysisData {
 }
 
 const STATUS_COLORS: Record<SurvivalStatus, string> = {
-  alive: "#1e4636",
-  transplanted: "#2a9d8f",
-  dead: "#786c60",
-  removed: "#b85c38",
-  unknown: "#c9b99b",
+  alive: "#17452c",
+  transplanted: "#8dbb5a",
+  dead: "#6d655c",
+  removed: "#d4581c",
+  unknown: "#b9c2b3",
 };
 
 function SurvivalBarsCard({
@@ -70,27 +70,27 @@ function SurvivalBarsCard({
   groups: SurvivalGroup[];
 }) {
   return (
-    <div className="paper-card p-5 sm:p-6 space-y-4">
+    <div className="panel p-5 sm:p-6 space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-forest">{title}</h2>
+        <h2 className="text-xl font-semibold text-ink">{title}</h2>
         <p className="text-xs text-muted">{subtitle}</p>
       </div>
       <div className="space-y-3">
         {groups.map((g) => (
           <div key={g.label}>
             <div className="flex items-center justify-between text-sm mb-1">
-              <span className="font-bold text-ink">{g.label}</span>
-              <span className="text-xs font-bold text-forest">
+              <span className="font-semibold text-ink">{g.label}</span>
+              <span className="text-xs font-semibold text-forest">
                 {g.rate}% ({g.alive}/{g.total} alive)
               </span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-sand">
+            <div className="h-3 w-full overflow-hidden rounded-full bg-fill">
               <div
                 className="h-full rounded-full transition-all"
                 style={{
                   width: `${g.rate}%`,
                   backgroundColor:
-                    g.rate >= 80 ? "#1e4636" : g.rate >= 50 ? "#2a9d8f" : "#b85c38",
+                    g.rate >= 80 ? "#17452c" : g.rate >= 50 ? "#8dbb5a" : "#d4581c",
                 }}
               />
             </div>
@@ -121,12 +121,9 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-forest sm:text-4xl">
-            Tree Health Analysis
+          <h1 className="heading">
+            Analysis
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            See which methods keep trees healthy in Tashkent and spot risks early.
-          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a data-motion-icon-group href="/api/admin/export/trees" className="btn-secondary py-2 px-3.5 text-sm">
@@ -142,22 +139,22 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
 
       {/* Summary highlight */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <div className="paper-card p-5">
-          <div className="text-xs font-bold uppercase text-muted">Total passports</div>
-          <div className="mt-1 font-serif text-4xl font-extrabold text-forest">
+        <div className="panel p-5">
+          <div className="text-xs font-medium text-muted">Total passports</div>
+          <div className="mt-1 text-4xl font-semibold text-forest">
             {data.total}
           </div>
         </div>
-        <div className="paper-card p-5">
-          <div className="text-xs font-bold uppercase text-muted">Overall survival</div>
-          <div className="mt-1 font-serif text-4xl font-extrabold text-teal-dark">
+        <div className="panel p-5">
+          <div className="text-xs font-medium text-muted">Overall survival</div>
+          <div className="mt-1 text-4xl font-semibold text-forest">
             {data.overallSurvivalRate}%
           </div>
           <div className="text-xs text-muted">{data.aliveCount} living (incl. transplanted)</div>
         </div>
-        <div className="paper-card p-5 col-span-2 sm:col-span-1">
-          <div className="text-xs font-bold uppercase text-muted">Flagged at risk</div>
-          <div className="mt-1 font-serif text-4xl font-extrabold text-terracotta">
+        <div className="panel p-5 col-span-2 sm:col-span-1">
+          <div className="text-xs font-medium text-muted">Flagged at risk</div>
+          <div className="mt-1 text-4xl font-semibold text-alert">
             {data.atRiskTrees.length}
           </div>
           <div className="text-xs text-muted">Health, pests, drought, or overdue</div>
@@ -166,21 +163,21 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
 
       {/* Health & Status charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="paper-card p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-forest">Share of trees by health</h2>
+        <div className="panel p-5 sm:p-6">
+          <h2 className="text-xl font-semibold text-ink">Share of trees by health</h2>
           <p className="text-xs text-muted mb-4">
-            Latest rating across all registered trees.
+            From the latest check-up of each tree
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={healthChart} margin={{ top: 5, right: 16, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d4c7a9" />
-                <XAxis dataKey="name" tick={{ fill: "#22302a", fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fill: "#516159", fontSize: 12 }} />
+                <CartesianGrid stroke="#e4e9dd" />
+                <XAxis dataKey="name" tick={{ fill: "#14211a", fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fill: "#55625a", fontSize: 12 }} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#fbf7f0",
-                    borderColor: "#d4c7a9",
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e4e9dd",
                     borderRadius: "10px",
                   }}
                 />
@@ -194,7 +191,7 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs text-ink">
             {healthChart.map((h) => (
-              <span key={h.name} className="inline-flex items-center gap-1.5 font-bold">
+              <span key={h.name} className="inline-flex items-center gap-1.5 font-semibold">
                 <span
                   className="h-3 w-3 rounded-sm"
                   style={{ backgroundColor: h.color }}
@@ -205,10 +202,10 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
           </div>
         </div>
 
-        <div className="paper-card p-5 sm:p-6">
-          <h2 className="text-xl font-bold text-forest">Share of trees by survival status</h2>
+        <div className="panel p-5 sm:p-6">
+          <h2 className="text-xl font-semibold text-ink">Share of trees by survival status</h2>
           <p className="text-xs text-muted mb-4">
-            Dead and removed trees remain in the dataset for learning.
+            Dead and removed trees are still counted here.
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -229,8 +226,8 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#fbf7f0",
-                    borderColor: "#d4c7a9",
+                    backgroundColor: "#ffffff",
+                    borderColor: "#e4e9dd",
                     borderRadius: "10px",
                   }}
                 />
@@ -239,7 +236,7 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
           </div>
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-ink">
             {statusChart.map((s) => (
-              <span key={s.name} className="inline-flex items-center gap-1.5 font-bold">
+              <span key={s.name} className="inline-flex items-center gap-1.5 font-semibold">
                 <span
                   className="h-3 w-3 rounded-full"
                   style={{ backgroundColor: s.color }}
@@ -271,10 +268,10 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
       </div>
 
       {/* Most common problems */}
-      <div className="paper-card p-5 sm:p-6">
-        <h2 className="text-xl font-bold text-forest">Most common problems reported</h2>
+      <div className="panel p-5 sm:p-6">
+        <h2 className="text-xl font-semibold text-ink">Most common problems reported</h2>
         <p className="text-xs text-muted mb-4">
-          Count of trees showing each warning sign on their latest update.
+          Number of trees with each problem at their latest check-up
         </p>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
@@ -283,40 +280,40 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
               layout="vertical"
               margin={{ top: 0, right: 20, left: 20, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#d4c7a9" />
-              <XAxis type="number" allowDecimals={false} tick={{ fill: "#516159", fontSize: 12 }} />
+              <CartesianGrid stroke="#e4e9dd" />
+              <XAxis type="number" allowDecimals={false} tick={{ fill: "#55625a", fontSize: 12 }} />
               <YAxis
                 type="category"
                 dataKey="label"
                 width={175}
-                tick={{ fill: "#22302a", fontSize: 12 }}
+                tick={{ fill: "#14211a", fontSize: 12 }}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#fbf7f0",
-                  borderColor: "#d4c7a9",
+                  backgroundColor: "#ffffff",
+                  borderColor: "#e4e9dd",
                   borderRadius: "10px",
                 }}
               />
-              <Bar dataKey="count" name="Trees affected" fill="#b85c38" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="count" name="Trees affected" fill="#d4581c" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* At-risk trees list */}
-      <div className="paper-card p-5 sm:p-6">
+      <div className="panel p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
-          <TriangleAlert className="h-5 w-5 text-terracotta" aria-hidden="true" />
-          <h2 className="text-xl font-bold text-forest">Trees at risk & needing care</h2>
+          <TriangleAlert className="h-5 w-5 text-alert" aria-hidden="true" />
+          <h2 className="text-xl font-semibold text-ink">Trees at risk & needing care</h2>
         </div>
 
         {data.atRiskTrees.length === 0 ? (
-          <p className="text-sm text-muted">Great news — no trees are currently flagged at risk.</p>
+          <p className="text-sm text-muted">No trees are at risk at the moment.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="border-b border-sand-dark text-xs font-bold uppercase text-forest">
+              <thead className="border-b border-line text-xs font-medium text-forest">
                 <tr>
                   <th className="py-2 pr-4">Tree ID</th>
                   <th className="py-2 pr-4">Species & Zone</th>
@@ -326,17 +323,17 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
                   <th className="py-2">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sand">
+              <tbody className="divide-y divide-line">
                 {data.atRiskTrees.map((t) => (
                   <tr key={t.treeCode}>
-                    <td className="py-3 pr-4 font-serif font-bold text-forest">
-                      <Link href={`/admin/trees/${t.treeCode}`} className="hover:text-terracotta">
+                    <td className="py-3 pr-4 font-semibold text-forest">
+                      <Link href={`/admin/trees/${t.treeCode}`} className="hover:text-alert">
                         {t.treeCode}
                       </Link>
                     </td>
                     <td className="py-3 pr-4">
-                      <div className="font-bold text-ink">{t.speciesName}</div>
-                      <div className="text-xs text-muted">{t.parkZone ?? "—"}</div>
+                      <div className="font-semibold text-ink">{t.speciesName}</div>
+                      <div className="text-xs text-muted">{t.parkZone ?? "No zone"}</div>
                     </td>
                     <td className="py-3 pr-4">
                       <div className="flex flex-wrap gap-1.5">
@@ -349,7 +346,7 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
                         {t.reasons.map((r) => (
                           <span
                             key={r}
-                            className="rounded-md bg-[#f7e6de] px-2 py-0.5 text-xs font-bold text-terracotta-dark"
+                            className="rounded-md bg-alert-soft px-2 py-0.5 text-xs font-semibold text-alert-dark"
                           >
                             {r}
                           </span>
@@ -362,7 +359,7 @@ export function AnalysisDashboard({ data }: { data: AnalysisData }) {
                     <td className="py-3">
                       <Link
                         href={`/admin/trees/${t.treeCode}/update`}
-                        className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-cream hover:bg-forest-light"
+                        className="rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-light"
                       >
                         Log update
                       </Link>

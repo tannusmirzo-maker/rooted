@@ -23,7 +23,7 @@ export function QrTagSheet({ trees }: { trees: TagTree[] }) {
         out[t.treeCode] = await QRCode.toDataURL(`${window.location.origin}/trees/${t.treeCode}`, {
           width: 220,
           margin: 1,
-          color: { dark: "#1e4636", light: "#ffffff" },
+          color: { dark: "#0e2e1d", light: "#ffffff" },
         });
       }
       if (!cancelled) setCodes(out);
@@ -37,10 +37,9 @@ export function QrTagSheet({ trees }: { trees: TagTree[] }) {
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-forest">Print QR tags</h1>
+          <h1 className="heading">QR tags</h1>
           <p className="mt-1 text-sm text-muted">
-            {trees.length} tags, ready to print on weather-proof sticker paper. Each QR opens the
-            tree&apos;s public passport, where anyone can also report a problem.
+            {trees.length} tags currently in Tashkent, print them on weatherproof sticker paper.
           </p>
         </div>
         <button data-motion-icon-group type="button" onClick={() => window.print()} className="btn-primary">
@@ -53,9 +52,9 @@ export function QrTagSheet({ trees }: { trees: TagTree[] }) {
         {trees.map((t) => (
           <div
             key={t.treeCode}
-            className="break-inside-avoid rounded-xl border-2 border-forest bg-white p-3 text-center"
+            className="break-inside-avoid rounded-xl border-2 border-forest bg-surface p-3 text-center"
           >
-            <p className="text-[10px] font-bold uppercase tracking-widest text-terracotta">
+            <p className="text-[10px] font-medium text-alert">
               Rooted Tree Passport
             </p>
             {codes[t.treeCode] ? (
@@ -66,12 +65,12 @@ export function QrTagSheet({ trees }: { trees: TagTree[] }) {
                 className="mx-auto my-2 h-32 w-32"
               />
             ) : (
-              <div className="mx-auto my-2 h-32 w-32 animate-pulse rounded bg-mint" />
+              <div className="mx-auto my-2 h-32 w-32 animate-pulse rounded bg-fill" />
             )}
-            <p className="font-serif text-sm font-extrabold text-forest">{t.treeCode}</p>
-            <p className="text-xs font-bold text-ink">{t.commonName}</p>
-            <p className="text-[10px] italic text-muted">
-              {t.scientificName} · planted {t.plantedYear}
+            <p className="text-sm font-semibold text-forest">{t.treeCode}</p>
+            <p className="text-xs font-semibold text-ink">{t.commonName}</p>
+            <p className="text-[10px] text-muted">
+              {t.scientificName}, planted {t.plantedYear}
             </p>
             <p className="mt-1 text-[10px] text-muted">Scan to see its health or report a problem</p>
           </div>

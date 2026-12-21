@@ -45,7 +45,7 @@ import type { PickerKnownPoint } from "./CoordinatePickerMap";
 const CoordinatePickerMap = dynamic(() => import("./CoordinatePickerMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-64 w-full items-center justify-center rounded-xl border border-sand-dark bg-mint/40 text-sm text-muted">
+    <div className="flex h-64 w-full items-center justify-center rounded-xl border border-line bg-fill text-sm text-muted">
       Loading map picker…
     </div>
   ),
@@ -236,7 +236,7 @@ export function TreePassportForm({
 
   function handleUseMyLocation() {
     if (!navigator.geolocation) {
-      setGeoMessage("GPS location is not supported in this browser. Tap the map instead.");
+      setGeoMessage("This browser can't share your location, tap the map instead.");
       return;
     }
     setLocating(true);
@@ -252,7 +252,7 @@ export function TreePassportForm({
       },
       () => {
         setGeoMessage(
-          "Could not get your location (permission denied or unavailable). Tap the map to place the pin."
+          "We couldn't get your location, tap the map to place the pin."
         );
         setLocating(false);
       },
@@ -290,7 +290,7 @@ export function TreePassportForm({
     }
     if (mode === "create" && duplicateVerdict === "duplicate" && !notDuplicateConfirmed) {
       setError(
-        "The automatic check found a Rooted passport within a few meters. Add a check-up to that tree, or confirm that this is a different tree."
+        "There's already a Rooted passport within a few meters, so add a check-up to that tree or confirm that this is a different one."
       );
       return;
     }
@@ -345,7 +345,7 @@ export function TreePassportForm({
       router.push(`/admin/trees/${encodeURIComponent(json.treeCode)}`);
       router.refresh();
     } catch {
-      setError("Network error while saving. Please try again.");
+      setError("We couldn't connect to save this, please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -356,20 +356,20 @@ export function TreePassportForm({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-terracotta bg-[#f7e6de] px-4 py-3 text-sm font-bold text-terracotta-dark"
+          className="rounded-xl border border-alert bg-alert-soft px-4 py-3 text-sm font-semibold text-alert-dark"
         >
           {error}
         </div>
       )}
 
       {/* Step 1: Identity & dates */}
-      <section className="paper-card p-5 sm:p-6 space-y-4">
+      <section className="panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-bold text-forest">1. Species, status & dates</h2>
+          <h2 className="text-xl font-semibold text-ink">1. Species, status & dates</h2>
           {mode === "create" && (
             <Link
               href="/admin/species"
-              className="text-xs font-bold text-teal-dark underline hover:text-forest"
+              className="text-xs font-semibold text-forest underline hover:text-forest"
             >
               + Add a new species
             </Link>
@@ -389,7 +389,7 @@ export function TreePassportForm({
             >
               {species.map((sp) => (
                 <option key={sp.id} value={sp.id}>
-                  {sp.commonName} — {sp.scientificName} ({sp.code})
+                  {sp.commonName}, {sp.scientificName} ({sp.code})
                 </option>
               ))}
             </select>
@@ -420,7 +420,7 @@ export function TreePassportForm({
             >
               {SURVIVAL_STATUSES.map((st) => (
                 <option key={st} value={st}>
-                  {SURVIVAL_STATUS_META[st].label} — {SURVIVAL_STATUS_META[st].description}
+                  {SURVIVAL_STATUS_META[st].label} ({SURVIVAL_STATUS_META[st].description})
                 </option>
               ))}
             </select>
@@ -478,9 +478,9 @@ export function TreePassportForm({
       </section>
 
       {/* Step 2: Location & environment */}
-      <section className="paper-card p-5 sm:p-6 space-y-4">
+      <section className="panel p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl font-bold text-forest">
+          <h2 className="text-xl font-semibold text-ink">
             2. Location & care setup
           </h2>
           <button data-motion-icon-group
@@ -497,7 +497,7 @@ export function TreePassportForm({
         <Tip text={MEASUREMENT_TIPS.coordinates} label="Tip for placing the pin" />
 
         {geoMessage && (
-          <p className="rounded-xl bg-mint px-3.5 py-2 text-xs font-bold text-forest">
+          <p className="rounded-xl bg-fill px-3.5 py-2 text-xs font-semibold text-forest">
             {geoMessage}
           </p>
         )}
@@ -623,8 +623,8 @@ export function TreePassportForm({
       </section>
 
       {/* Step 3: Measurements */}
-      <section className="paper-card p-5 sm:p-6 space-y-4">
-        <h2 className="text-2xl font-bold text-forest">3. Size measurements</h2>
+      <section className="panel p-5 sm:p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-ink">3. Size measurements</h2>
         <p className="text-sm text-muted">
           Leave a field blank if you could not measure it safely during this visit.
         </p>
@@ -705,8 +705,8 @@ export function TreePassportForm({
       </section>
 
       {/* Step 4: Health checklist & suggestion */}
-      <section className="paper-card p-5 sm:p-6 space-y-5">
-        <h2 className="text-2xl font-bold text-forest">4. Health checklist</h2>
+      <section className="panel p-5 sm:p-6 space-y-5">
+        <h2 className="text-xl font-semibold text-ink">4. Health checklist</h2>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -776,8 +776,8 @@ export function TreePassportForm({
 
         {/* Toggle checkboxes for yes/no stress signs */}
         <div className="space-y-3">
-          <div className="rounded-xl border border-sand-dark bg-cream/60 p-4 space-y-2">
-            <label className="flex cursor-pointer items-center gap-3 text-base font-bold text-ink">
+          <div className="rounded-xl border border-line bg-ground p-4 space-y-2">
+            <label className="flex cursor-pointer items-center gap-3 text-base font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={diseaseOrPests}
@@ -785,7 +785,7 @@ export function TreePassportForm({
                   setDiseaseOrPests(e.target.checked);
                   setOverrideHealth(null);
                 }}
-                className="h-5 w-5 rounded accent-terracotta"
+                className="h-5 w-5 rounded accent-alert"
               />
               Signs of disease or pests
             </label>
@@ -800,8 +800,8 @@ export function TreePassportForm({
             )}
           </div>
 
-          <div className="rounded-xl border border-sand-dark bg-cream/60 p-4 space-y-2">
-            <label className="flex cursor-pointer items-center gap-3 text-base font-bold text-ink">
+          <div className="rounded-xl border border-line bg-ground p-4 space-y-2">
+            <label className="flex cursor-pointer items-center gap-3 text-base font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={visibleDamage}
@@ -809,7 +809,7 @@ export function TreePassportForm({
                   setVisibleDamage(e.target.checked);
                   setOverrideHealth(null);
                 }}
-                className="h-5 w-5 rounded accent-terracotta"
+                className="h-5 w-5 rounded accent-alert"
               />
               Visible damage to trunk, roots, or branches
             </label>
@@ -824,8 +824,8 @@ export function TreePassportForm({
             )}
           </div>
 
-          <div className="rounded-xl border border-sand-dark bg-cream/60 p-4 space-y-2">
-            <label className="flex cursor-pointer items-center gap-3 text-base font-bold text-ink">
+          <div className="rounded-xl border border-line bg-ground p-4 space-y-2">
+            <label className="flex cursor-pointer items-center gap-3 text-base font-semibold text-ink">
               <input
                 type="checkbox"
                 checked={waterStress}
@@ -833,7 +833,7 @@ export function TreePassportForm({
                   setWaterStress(e.target.checked);
                   setOverrideHealth(null);
                 }}
-                className="h-5 w-5 rounded accent-terracotta"
+                className="h-5 w-5 rounded accent-alert"
               />
               Evidence of drought or water stress
             </label>
@@ -850,10 +850,10 @@ export function TreePassportForm({
         </div>
 
         {/* Suggested overall health panel */}
-        <div className="rounded-2xl border-2 border-teal/40 bg-mint p-5 space-y-3">
+        <div className="rounded-2xl border-2 border-forest/40 bg-fill p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-forest">
-              <Sparkles className="h-4 w-4 text-teal-dark" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-sm font-semibold text-forest">
+              <Sparkles className="h-4 w-4 text-forest" aria-hidden="true" />
               Suggested overall health (score: {suggestion.score} pts)
             </div>
             <HealthBadge health={suggestion.suggested} />
@@ -864,8 +864,8 @@ export function TreePassportForm({
             ))}
           </ul>
 
-          <div className="pt-2 border-t border-teal/25">
-            <div className="text-xs font-bold text-forest mb-2">
+          <div className="pt-2 border-t border-forest/25">
+            <div className="text-xs font-semibold text-forest mb-2">
               Final health rating (keep suggested or choose another):
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -877,10 +877,10 @@ export function TreePassportForm({
                     key={h}
                     type="button"
                     onClick={() => setOverrideHealth(h)}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-sm font-bold transition ${
+                    className={`flex items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold transition ${
                       active
-                        ? "border-forest bg-white shadow-card"
-                        : "border-sand-dark bg-cream/70 opacity-80 hover:opacity-100"
+                        ? "border-forest bg-surface"
+                        : "border-line bg-ground opacity-80 hover:opacity-100"
                     }`}
                   >
                     {active && (
@@ -902,12 +902,12 @@ export function TreePassportForm({
       </section>
 
       {/* Step 5: Photos & notes */}
-      <section className="paper-card p-5 sm:p-6 space-y-4">
-        <h2 className="text-2xl font-bold text-forest">5. Photos & notes</h2>
+      <section className="panel p-5 sm:p-6 space-y-4">
+        <h2 className="text-xl font-semibold text-ink">5. Photos & notes</h2>
 
         <div>
           <label htmlFor="f-photos" className="field-label flex items-center gap-2">
-            <Camera className="h-4 w-4 text-terracotta" aria-hidden="true" />
+            <Camera className="h-4 w-4 text-alert" aria-hidden="true" />
             Upload photos (JPG, PNG, or WebP · max 5 MB each · up to 6)
           </label>
           <input
@@ -916,10 +916,10 @@ export function TreePassportForm({
             multiple
             accept="image/jpeg,image/png,image/webp"
             onChange={(e) => handlePhotoSelect(e.target.files)}
-            className="block w-full rounded-xl border-2 border-dashed border-sand-dark bg-cream/60 p-4 text-sm text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-forest file:px-4 file:py-2 file:text-sm file:font-bold file:text-cream hover:border-teal"
+            className="block w-full rounded-xl border-2 border-dashed border-line bg-ground p-4 text-sm text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-forest file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:border-forest"
           />
           {photos.length > 0 && (
-            <p className="mt-2 text-xs font-bold text-forest">
+            <p className="mt-2 text-xs font-semibold text-forest">
               Selected {photos.length} photo(s):{" "}
               {photos.map((p) => p.name).join(", ")}
             </p>
@@ -948,7 +948,7 @@ export function TreePassportForm({
           {submitting
             ? "Saving…"
             : mode === "create"
-              ? "Register Tree & Generate ID"
+              ? "Register tree"
               : "Save Update"}
         </button>
         <Link

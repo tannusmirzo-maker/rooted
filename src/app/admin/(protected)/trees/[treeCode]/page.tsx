@@ -73,26 +73,24 @@ export default async function AdminTreeDetailPage({
         <div>
           <Link data-motion-icon-group
             href="/admin/trees"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-alert"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to all trees
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="text-3xl font-extrabold text-forest sm:text-4xl">
+            <h1 className="heading">
               {tree.treeCode}
             </h1>
             <HealthBadge health={latest.overallHealth as HealthClass} />
             <StatusBadge status={latest.survivalStatus as SurvivalStatus} />
           </div>
           <p className="mt-1 text-base text-ink">
-            <strong>{tree.species.commonName}</strong>{" "}
-            <span className="italic text-muted">({tree.species.scientificName})</span>
-            {tree.parkZone ? ` · ${tree.parkZone}` : ""}
+            {tree.species.commonName} <span className="text-muted">({tree.species.scientificName})</span>
+            {tree.parkZone ? `, ${tree.parkZone}` : ""}
           </p>
           <p className="text-xs text-muted">
-            Registered by {tree.createdBy.fullName} ({tree.createdBy.adminCode}) ·{" "}
-            {tree.updates.length} updates logged
+            Registered by {tree.createdBy.fullName}
           </p>
         </div>
 
@@ -133,8 +131,8 @@ export default async function AdminTreeDetailPage({
         </div>
 
         <div className="no-print lg:col-span-8 space-y-5">
-          <div className="paper-card p-5 sm:p-6 space-y-3">
-            <h2 className="text-xl font-bold text-forest">Current location & setup</h2>
+          <div className="panel p-5 sm:p-6 space-y-3">
+            <h2 className="text-xl font-semibold text-ink">Current location & setup</h2>
             <MiniMapWrapper
               latitude={latest.latitude}
               longitude={latest.longitude}
@@ -142,21 +140,21 @@ export default async function AdminTreeDetailPage({
               treeCode={tree.treeCode}
             />
             <div className="grid gap-3 text-sm sm:grid-cols-3 pt-1">
-              <div className="rounded-xl bg-cream/70 p-3">
-                <span className="text-xs font-bold uppercase text-muted block">Planting</span>
-                <span className="font-bold text-ink">
+              <div className="rounded-xl bg-ground p-3">
+                <span className="text-xs font-medium text-muted block">Planting</span>
+                <span className="font-semibold text-ink">
                   {PLANTING_METHOD_LABELS[latest.plantingMethod as PlantingMethod]}
                 </span>
               </div>
-              <div className="rounded-xl bg-cream/70 p-3">
-                <span className="text-xs font-bold uppercase text-muted block">Irrigation</span>
-                <span className="font-bold text-ink">
+              <div className="rounded-xl bg-ground p-3">
+                <span className="text-xs font-medium text-muted block">Irrigation</span>
+                <span className="font-semibold text-ink">
                   {IRRIGATION_METHOD_LABELS[latest.irrigationMethod as IrrigationMethod]}
                 </span>
               </div>
-              <div className="rounded-xl bg-cream/70 p-3">
-                <span className="text-xs font-bold uppercase text-muted block">Coordinates</span>
-                <span className="font-mono text-xs font-bold text-ink">
+              <div className="rounded-xl bg-ground p-3">
+                <span className="text-xs font-medium text-muted block">Coordinates</span>
+                <span className="font-mono text-xs font-semibold text-ink">
                   {latest.latitude.toFixed(5)}, {latest.longitude.toFixed(5)}
                 </span>
               </div>
@@ -164,15 +162,15 @@ export default async function AdminTreeDetailPage({
             <p className="text-sm text-ink">{latest.areaDescription}</p>
           </div>
 
-          <div className="paper-card p-5">
-            <h2 className="text-lg font-bold text-forest mb-3">Health history</h2>
+          <div className="panel p-5">
+            <h2 className="text-lg font-semibold text-ink mb-3">Health history</h2>
             <div className="flex flex-wrap items-center gap-2">
               {chronological.map((u, idx) => (
                 <div
                   key={u.id}
-                  className="flex items-center gap-2 rounded-xl border border-sand-dark bg-cream/60 px-3 py-2 text-xs"
+                  className="flex items-center gap-2 rounded-xl border border-line bg-ground px-3 py-2 text-xs"
                 >
-                  <span className="font-bold text-muted">{formatDate(u.recordedAt)}</span>
+                  <span className="font-semibold text-muted">{formatDate(u.recordedAt)}</span>
                   <HealthBadge health={u.overallHealth as HealthClass} />
                   {idx < chronological.length - 1 && (
                     <span className="text-muted">→</span>
@@ -185,9 +183,9 @@ export default async function AdminTreeDetailPage({
       </div>
 
       {/* Growth charts */}
-      <section className="no-print paper-card p-5 sm:p-6 space-y-4">
-        <h2 className="flex items-center gap-2 text-2xl font-bold text-forest">
-          <TrendingUp className="h-5 w-5 text-teal-dark" aria-hidden="true" />
+      <section className="no-print panel p-5 sm:p-6 space-y-4">
+        <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
+          <TrendingUp className="h-5 w-5 text-forest" aria-hidden="true" />
           Growth over time
         </h2>
         <TreeGrowthCharts data={growthSeries} />
@@ -195,20 +193,20 @@ export default async function AdminTreeDetailPage({
 
       {/* Full admin update history (includes author info!) */}
       <section className="no-print space-y-4">
-        <h2 className="text-2xl font-bold text-forest">
+        <h2 className="text-xl font-semibold text-ink">
           All past updates ({tree.updates.length})
         </h2>
 
         {tree.updates.map((u, idx) => (
-          <article key={u.id} className="paper-card p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-sand pb-3">
+          <article key={u.id} className="panel p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-fill pb-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-serif text-xl font-bold text-forest">
+                  <span className="text-xl font-semibold text-ink">
                     {formatDate(u.recordedAt)}
                   </span>
                   {idx === 0 && (
-                    <span className="rounded-full bg-forest px-2.5 py-0.5 text-[10px] font-bold uppercase text-cream">
+                    <span className="rounded-full bg-forest px-2.5 py-0.5 text-[10px] font-medium text-white">
                       Latest
                     </span>
                   )}
@@ -222,29 +220,29 @@ export default async function AdminTreeDetailPage({
                   {u.suggestedHealth !== u.overallHealth ? " (overridden)" : ""}
                 </p>
               </div>
-              <div className="text-xs font-bold text-ink">
+              <div className="text-xs font-semibold text-ink">
                 {u.species.commonName} · Age {formatNumber(u.ageYears, "yrs")}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-sm">
-              <div className="rounded-lg bg-mint/55 p-3">
+              <div className="rounded-lg bg-fill p-3">
                 <div className="text-xs text-muted">Height</div>
-                <div className="font-bold text-forest">{formatNumber(u.heightM, "m")}</div>
+                <div className="font-semibold text-forest">{formatNumber(u.heightM, "m")}</div>
               </div>
-              <div className="rounded-lg bg-mint/55 p-3">
+              <div className="rounded-lg bg-fill p-3">
                 <div className="text-xs text-muted">Trunk (1.3 m)</div>
-                <div className="font-bold text-forest">
+                <div className="font-semibold text-forest">
                   {formatNumber(u.trunkCircumferenceCm, "cm")}
                 </div>
               </div>
-              <div className="rounded-lg bg-sand/50 p-3">
+              <div className="rounded-lg bg-fill p-3">
                 <div className="text-xs text-muted">Crown height</div>
-                <div className="font-bold text-forest">{formatNumber(u.crownHeightM, "m")}</div>
+                <div className="font-semibold text-forest">{formatNumber(u.crownHeightM, "m")}</div>
               </div>
-              <div className="rounded-lg bg-sand/50 p-3">
+              <div className="rounded-lg bg-fill p-3">
                 <div className="text-xs text-muted">Crown width</div>
-                <div className="font-bold text-forest">{formatNumber(u.crownWidthM, "m")}</div>
+                <div className="font-semibold text-forest">{formatNumber(u.crownWidthM, "m")}</div>
               </div>
             </div>
 
@@ -264,25 +262,25 @@ export default async function AdminTreeDetailPage({
               <div>
                 <strong>Disease / pests:</strong>{" "}
                 {u.diseaseOrPests
-                  ? `Yes${u.diseaseOrPestsNote ? ` — ${u.diseaseOrPestsNote}` : ""}`
+                  ? `Yes${u.diseaseOrPestsNote ? `, ${u.diseaseOrPestsNote}` : ""}`
                   : "No"}
               </div>
               <div>
                 <strong>Damage:</strong>{" "}
                 {u.visibleDamage
-                  ? `Yes${u.visibleDamageNote ? ` — ${u.visibleDamageNote}` : ""}`
+                  ? `Yes${u.visibleDamageNote ? `, ${u.visibleDamageNote}` : ""}`
                   : "No"}
               </div>
               <div>
                 <strong>Water stress:</strong>{" "}
                 {u.waterStress
-                  ? `Yes${u.waterStressNote ? ` — ${u.waterStressNote}` : ""}`
+                  ? `Yes${u.waterStressNote ? `, ${u.waterStressNote}` : ""}`
                   : "No"}
               </div>
             </div>
 
             {u.notes && (
-              <p className="rounded-xl border border-sand-dark bg-cream/65 p-3.5 text-sm text-ink">
+              <p className="rounded-xl border border-line bg-ground p-3.5 text-sm text-ink">
                 <strong>Notes:</strong> {u.notes}
               </p>
             )}
@@ -292,7 +290,7 @@ export default async function AdminTreeDetailPage({
                 {u.photos.map((photo) => (
                   <figure
                     key={photo.id}
-                    className="overflow-hidden rounded-xl border border-sand-dark bg-cream"
+                    className="overflow-hidden rounded-xl border border-line bg-ground"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

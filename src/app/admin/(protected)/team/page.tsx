@@ -10,14 +10,13 @@ export default async function AdminTeamPage() {
   const currentAdmin = await getCurrentAdmin();
   if (!currentAdmin || currentAdmin.role !== "coordinator") {
     return (
-      <div className="paper-card max-w-xl p-8 space-y-3">
-        <div className="flex items-center gap-2 text-terracotta">
+      <div className="panel max-w-xl p-8 space-y-3">
+        <div className="flex items-center gap-2 text-alert">
           <ShieldAlert className="h-6 w-6" aria-hidden="true" />
-          <h1 className="text-2xl font-bold text-forest">Coordinator access only</h1>
+          <h1 className="heading">Coordinator access only</h1>
         </div>
         <p className="text-sm text-muted leading-relaxed">
-          Only the project <strong>Coordinator</strong> can add or deactivate team admin accounts.
-          Your current role can still register trees, add updates, view analysis, and review volunteers.
+          Ask your coordinator if you need to add or deactivate an account.
         </p>
       </div>
     );

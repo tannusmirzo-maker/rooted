@@ -46,7 +46,7 @@ export default function CoordinatePickerMap({
 
     const pinIcon = L.divIcon({
       className: "",
-      html: `<div style="width:28px;height:28px;border-radius:999px;background:#b85c38;border:3px solid #fbf7f0;box-shadow:0 2px 8px rgba(30,70,54,0.35);"></div>`,
+      html: `<div style="width:28px;height:28px;border-radius:999px;background:#c7431a;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(30,70,54,0.35);"></div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 14],
     });
@@ -102,9 +102,9 @@ export default function CoordinatePickerMap({
     for (const p of knownPoints ?? []) {
       L.circleMarker([p.lat, p.lng], {
         radius: p.kind === "passport" ? 7 : 5,
-        color: p.kind === "passport" ? "#1e4636" : "#7a8a80",
+        color: p.kind === "passport" ? "#17452c" : "#ffffff",
         weight: 2,
-        fillColor: p.kind === "passport" ? "#2a9d8f" : "#b9c4bc",
+        fillColor: p.kind === "passport" ? "#1f7a3f" : "#6f9a5e",
         fillOpacity: 0.9,
       })
         .bindTooltip(p.label)
@@ -115,7 +115,7 @@ export default function CoordinatePickerMap({
   return (
     <div
       ref={containerRef}
-      className="h-64 w-full rounded-xl border border-sand-dark"
+      className="h-64 w-full rounded-xl border border-line"
       aria-label="Tap on the map to choose the tree coordinates"
     />
   );

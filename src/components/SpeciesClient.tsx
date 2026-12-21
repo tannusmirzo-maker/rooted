@@ -70,29 +70,26 @@ export function SpeciesClient({ initialSpecies }: { initialSpecies: SpeciesRow[]
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-extrabold text-forest sm:text-4xl">
-          Tree Species List
+        <h1 className="heading">
+          Species
         </h1>
-        <p className="mt-1 text-sm text-muted">
-          The 6-letter species code comes from the first 3 letters of the genus + first 3 letters of the species.
-        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <form onSubmit={handleSubmit} className="paper-card p-6 space-y-4">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-forest">
-              <Plus className="h-5 w-5 text-terracotta" aria-hidden="true" />
+          <form onSubmit={handleSubmit} className="panel p-6 space-y-4">
+            <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
+              <Plus className="h-5 w-5 text-alert" aria-hidden="true" />
               Add new species
             </h2>
 
             {error && (
-              <div className="rounded-xl border border-terracotta bg-[#f7e6de] px-3 py-2 text-xs font-bold text-terracotta-dark">
+              <div className="rounded-xl border border-alert bg-alert-soft px-3 py-2 text-xs font-semibold text-alert-dark">
                 {error}
               </div>
             )}
             {success && (
-              <div className="rounded-xl border border-teal/40 bg-mint px-3 py-2 text-xs font-bold text-forest">
+              <div className="rounded-xl border border-forest/40 bg-fill px-3 py-2 text-xs font-semibold text-forest">
                 {success}
               </div>
             )}
@@ -178,24 +175,24 @@ export function SpeciesClient({ initialSpecies }: { initialSpecies: SpeciesRow[]
 
         <div className="lg:col-span-7 space-y-3">
           {list.map((sp) => (
-            <div key={sp.id} className="paper-card p-5 flex items-start justify-between gap-4">
+            <div key={sp.id} className="panel p-5 flex items-start justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-forest px-2.5 py-0.5 font-mono text-xs font-bold text-cream">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-forest px-2.5 py-0.5 font-mono text-xs font-semibold text-white">
                     <Leaf className="h-3 w-3" aria-hidden="true" />
                     {sp.code}
                   </span>
-                  <h3 className="text-lg font-bold text-forest">
+                  <h3 className="text-lg font-semibold text-ink">
                     {sp.commonName}
                     {sp.localName ? ` (${sp.localName})` : ""}
                   </h3>
                 </div>
-                <p className="mt-0.5 text-sm italic text-muted">{sp.scientificName}</p>
+                <p className="mt-0.5 text-sm text-muted">{sp.scientificName}</p>
                 {sp.description && (
                   <p className="mt-1.5 text-xs text-ink leading-relaxed">{sp.description}</p>
                 )}
               </div>
-              <span className="shrink-0 rounded-full bg-mint px-3 py-1 text-xs font-bold text-forest">
+              <span className="shrink-0 rounded-full bg-fill px-3 py-1 text-xs font-semibold text-forest">
                 {sp.treeCount} trees
               </span>
             </div>

@@ -78,11 +78,11 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-forest sm:text-4xl">
-            Volunteer Applications
+          <h1 className="heading">
+            Volunteers
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Private to logged-in admins only. Never displayed on the public site.
+            Only the team can see this page.
           </p>
         </div>
         <a data-motion-icon-group
@@ -105,10 +105,10 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
               key={s}
               type="button"
               onClick={() => setStatusFilter(s)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-bold transition ${
+              className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
                 active
-                  ? "border-forest bg-forest text-cream"
-                  : "border-sand-dark bg-[#fbf7f0] text-ink hover:bg-mint"
+                  ? "border-forest bg-forest text-white"
+                  : "border-line bg-surface text-ink hover:bg-fill"
               }`}
             >
               {s === "all" ? "All" : VOLUNTEER_STATUS_META[s].label} ({count})
@@ -121,7 +121,7 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
         {/* List */}
         <div className="lg:col-span-5 space-y-2.5">
           {visibleApps.length === 0 ? (
-            <div className="paper-card p-6 text-center text-sm text-muted">
+            <div className="panel p-6 text-center text-sm text-muted">
               No volunteer applications in this status.
             </div>
           ) : (
@@ -135,16 +135,16 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
                   onClick={() => selectApp(app)}
                   className={`w-full rounded-2xl border p-4 text-left transition ${
                     isSelected
-                      ? "border-forest bg-mint shadow-card"
-                      : "border-sand-dark bg-[#fbf7f0] hover:bg-cream"
+                      ? "border-forest bg-fill"
+                      : "border-line bg-surface hover:bg-surface"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-serif text-lg font-bold text-forest">
+                    <span className="text-lg font-semibold text-ink">
                       {app.fullName}
                     </span>
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.badgeClass}`}
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.badgeClass}`}
                     >
                       {meta.label}
                     </span>
@@ -161,14 +161,14 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
         {/* Details panel */}
         <div className="lg:col-span-7">
           {!selected ? (
-            <div className="paper-card p-8 text-center text-muted">
+            <div className="panel p-8 text-center text-muted">
               Select an application to view full details.
             </div>
           ) : (
-            <div className="paper-card p-6 space-y-5">
+            <div className="panel p-6 space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-2xl font-bold text-forest">{selected.fullName}</h2>
+                  <h2 className="text-xl font-semibold text-ink">{selected.fullName}</h2>
                   <p className="text-xs text-muted">
                     Applied on {formatDate(selected.createdAt)} · {selected.ageGroup}
                   </p>
@@ -182,7 +182,7 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
                       status: e.target.value as VolunteerStatus,
                     })
                   }
-                  className="field-input w-auto py-2 text-sm font-bold"
+                  className="field-input w-auto py-2 text-sm font-semibold"
                 >
                   {VOLUNTEER_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -193,40 +193,40 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2 text-sm">
-                <div className="flex items-center gap-2 rounded-xl bg-cream/70 p-3">
+                <div className="flex items-center gap-2 rounded-xl bg-ground p-3">
                   <Phone className="h-4 w-4 text-forest" aria-hidden="true" />
                   <span>{selected.phone}</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-cream/70 p-3">
+                <div className="flex items-center gap-2 rounded-xl bg-ground p-3">
                   <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
                   <span className="break-all">{selected.email}</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-xl bg-cream/70 p-3">
+                <div className="flex items-center gap-2 rounded-xl bg-ground p-3">
                   <MapPin className="h-4 w-4 text-forest" aria-hidden="true" />
                   <span>{selected.district}</span>
                 </div>
-                <div className="rounded-xl bg-cream/70 p-3">
+                <div className="rounded-xl bg-ground p-3">
                   <strong>Availability:</strong> {selected.availability}
                 </div>
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-forest">
+                <h3 className="text-sm font-semibold text-forest">
                   Why do they want to work with us?
                 </h3>
-                <p className="mt-1 rounded-xl border border-sand-dark bg-white p-3.5 text-sm text-ink leading-relaxed">
+                <p className="mt-1 rounded-xl border border-line bg-surface p-3.5 text-sm text-ink leading-relaxed">
                   {selected.motivation}
                 </p>
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-forest">Experience</h3>
+                <h3 className="text-sm font-semibold text-forest">Experience</h3>
                 <p className="mt-1 text-sm text-muted">
                   {selected.experience || "None listed (beginner welcome)."}
                 </p>
               </div>
 
-              <div className="border-t border-sand-dark pt-4 space-y-2">
+              <div className="border-t border-line pt-4 space-y-2">
                 <label htmlFor="vol-admin-notes" className="field-label">
                   Internal team notes
                 </label>
@@ -249,7 +249,7 @@ export function VolunteersClient({ initialApps }: { initialApps: VolunteerRow[] 
                     Save note
                   </button>
                   {feedback && (
-                    <span className="text-xs font-bold text-teal-dark">{feedback}</span>
+                    <span className="text-xs font-semibold text-forest">{feedback}</span>
                   )}
                 </div>
               </div>

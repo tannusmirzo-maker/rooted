@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-motion";
 import { prisma } from "@/lib/prisma";
-import { calculateAgeYears, formatDateInput } from "@/lib/format";
+import { calculateAgeYears, formatDate, formatDateInput } from "@/lib/format";
 import { TreePassportForm } from "@/components/TreePassportForm";
 import type {
   DiebackLevel,
@@ -53,17 +53,16 @@ export default async function AddTreeUpdatePage({
       <div>
         <Link data-motion-icon-group
           href={`/admin/trees/${tree.treeCode}`}
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:text-terracotta"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-alert"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to {tree.treeCode}
         </Link>
-        <h1 className="mt-2 text-3xl font-extrabold text-forest sm:text-4xl">
-          Add Update: {tree.treeCode}
+        <h1 className="heading">
+          Check-up for {tree.treeCode}
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Pre-filled with the last recorded visit ({formatDateInput(prev.recordedAt)}).
-          Only change what changed today!
+          This is filled in from the last visit on {formatDate(prev.recordedAt)}, just change what's different today.
         </p>
       </div>
 

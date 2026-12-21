@@ -81,11 +81,11 @@ export function AdminTreesClient({
       {/* Header actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-forest sm:text-4xl">
-            Registered Trees
+          <h1 className="heading">
+            Trees
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {filtered.length} of {trees.length} trees shown. Click any Tree ID to open its full passport & history.
+            {filtered.length} of {trees.length}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -114,7 +114,7 @@ export function AdminTreesClient({
       </div>
 
       {/* Filters */}
-      <div className="paper-card p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="panel p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <label htmlFor="tree-search" className="field-label">
             Search ID, species, or zone
@@ -190,22 +190,22 @@ export function AdminTreesClient({
         </div>
 
         <div className="sm:col-span-2 lg:col-span-5">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-terracotta-dark">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-alert-dark">
             <input
               type="checkbox"
               checked={onlyAttention}
               onChange={(e) => setOnlyAttention(e.target.checked)}
-              className="h-4 w-4 accent-terracotta"
+              className="h-4 w-4 accent-alert"
             />
-            Show only trees needing attention (Poor/Critical or 60+ days without update)
+            Only trees that need attention
           </label>
         </div>
       </div>
 
       {/* Table */}
-      <div className="paper-card overflow-x-auto">
+      <div className="panel relative overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="border-b border-sand-dark bg-sand/50 text-xs font-bold uppercase tracking-wider text-forest">
+          <thead className="border-b border-line bg-fill text-xs font-medium text-forest">
             <tr>
               <th className="px-4 py-3">Tree ID</th>
               <th className="px-4 py-3">Species & Zone</th>
@@ -213,10 +213,10 @@ export function AdminTreesClient({
               <th className="px-4 py-3">Health</th>
               <th className="px-4 py-3">Height</th>
               <th className="px-4 py-3">Last Update</th>
-              <th className="px-4 py-3">Actions</th>
+              <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-sand">
+          <tbody className="divide-y divide-line">
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-muted">
@@ -225,24 +225,24 @@ export function AdminTreesClient({
               </tr>
             ) : (
               filtered.map((t) => (
-                <tr key={t.treeCode} className="hover:bg-mint/35 transition">
+                <tr key={t.treeCode} className="hover:bg-fill transition">
                   <td className="px-4 py-3.5 align-top">
                     <Link
                       href={`/admin/trees/${t.treeCode}`}
-                      className="font-serif text-base font-bold text-forest hover:text-terracotta"
+                      className="whitespace-nowrap text-[15px] font-semibold text-forest tabular-nums hover:underline"
                     >
                       {t.treeCode}
                     </Link>
                     {t.needsAttention && (
-                      <div className="mt-1 flex items-center gap-1 text-[11px] font-bold text-terracotta-dark">
+                      <div className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-alert-dark">
                         <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{t.attentionReasons[0]}</span>
                       </div>
                     )}
                   </td>
                   <td className="px-4 py-3.5 align-top">
-                    <div className="font-bold text-ink">{t.speciesName}</div>
-                    <div className="text-xs italic text-muted">{t.scientificName}</div>
+                    <div className="font-semibold text-ink">{t.speciesName}</div>
+                    <div className="text-xs text-muted">{t.scientificName}</div>
                     {t.parkZone && (
                       <div className="text-xs text-muted">{t.parkZone}</div>
                     )}
@@ -253,28 +253,22 @@ export function AdminTreesClient({
                   <td className="px-4 py-3.5 align-top">
                     <HealthBadge health={t.overallHealth} />
                   </td>
-                  <td className="px-4 py-3.5 align-top font-bold text-ink">
+                  <td className="px-4 py-3.5 align-top font-semibold text-ink">
                     {formatNumber(t.heightM, "m")}
                   </td>
                   <td className="px-4 py-3.5 align-top">
-                    <div className="font-bold text-ink">{formatDate(t.recordedAt)}</div>
+                    <div className="font-semibold text-ink">{formatDate(t.recordedAt)}</div>
                     <div className="text-xs text-muted">
-                      {t.updateCount} visits · by {t.authorName}
+                      {t.updateCount} visits, last by {t.authorName}
                     </div>
                   </td>
                   <td className="px-4 py-3.5 align-top">
                     <div className="flex flex-wrap gap-2">
                       <Link
-                        href={`/admin/trees/${t.treeCode}`}
-                        className="rounded-lg border border-forest/30 bg-white px-2.5 py-1.5 text-xs font-bold text-forest hover:bg-mint"
-                      >
-                        Passport
-                      </Link>
-                      <Link
                         href={`/admin/trees/${t.treeCode}/update`}
-                        className="rounded-lg bg-forest px-2.5 py-1.5 text-xs font-bold text-cream hover:bg-forest-light"
+                        className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full bg-fill px-4 text-sm font-medium text-forest hover:bg-line"
                       >
-                        + Update
+                        Check up
                       </Link>
                     </div>
                   </td>

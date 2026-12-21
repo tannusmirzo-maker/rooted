@@ -138,38 +138,38 @@ export function DuplicateCheck({
 
   if (verdict === "checking") {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-sand-dark bg-[#fbf7f0] px-4 py-3 text-sm text-muted">
+      <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-        Automatic check: looking for trees already registered near this point…
+        Checking if a tree is already registered near this point…
       </div>
     );
   }
 
   if (verdict === "duplicate" && closestPassport) {
     return (
-      <div role="alert" className="space-y-2 rounded-xl border border-[#d9a441] bg-[#fdf3dc] px-4 py-3 text-sm text-ink">
-        <p className="flex items-center gap-2 font-bold text-[#8a5a00]">
+      <div role="alert" className="space-y-2 rounded-xl border border-warn/40 bg-warn-soft px-4 py-3 text-sm text-ink">
+        <p className="flex items-center gap-2 font-semibold text-warn">
           <TriangleAlert className="h-4 w-4" aria-hidden="true" />
           This tree probably already has a passport
         </p>
         <p>
           <a
             href={`/admin/trees/${encodeURIComponent(closestPassport.treeCode)}`}
-            className="font-bold text-forest underline"
+            className="font-semibold text-forest underline"
           >
             {closestPassport.treeCode}
           </a>{" "}
-          ({closestPassport.commonName}) is only {closestPassport.distanceM} m away. Add a
+          ({closestPassport.commonName}) is only {closestPassport.distanceM} m away, so add a
           check-up to that tree instead of creating a new passport.
         </p>
-        <label className="flex items-center gap-2 text-xs font-bold text-forest">
+        <label className="flex items-center gap-2 text-xs font-semibold text-forest">
           <input
             type="checkbox"
             checked={confirmed}
             onChange={(e) => onConfirmedChange(e.target.checked)}
-            className="h-4 w-4 accent-[#1e4636]"
+            className="h-4 w-4 accent-[#17452c]"
           />
-          I checked on site: this is a different tree
+          I checked on site and this is a different tree
         </label>
       </div>
     );
@@ -177,30 +177,29 @@ export function DuplicateCheck({
 
   if (verdict === "known-osm" && closestOsm) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-sand-dark bg-mint px-4 py-3 text-sm text-ink">
+      <div className="flex items-start gap-2 rounded-xl border border-line bg-fill px-4 py-3 text-sm text-ink">
         <Earth className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
         <span>
-          <strong className="text-forest">Known tree, no passport yet.</strong> OpenStreetMap
-          already lists a tree here ({describeKnownTree(closestOsm)}, {closestOsm.distanceM.toFixed(1)} m
-          away). Registering it gives this existing tree its first Rooted passport.
+          OpenStreetMap already lists a tree here ({describeKnownTree(closestOsm)}, {closestOsm.distanceM.toFixed(1)} m
+          away), and it doesn't have a passport yet, so you can go ahead and register it.
         </span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-sand-dark bg-mint px-4 py-3 text-sm text-ink">
+    <div className="flex items-start gap-2 rounded-xl border border-line bg-fill px-4 py-3 text-sm text-ink">
       {verdict === "unavailable" ? (
         <ScanSearch className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
       ) : (
         <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
       )}
       <span>
-        <strong className="text-forest">New tree.</strong> No Rooted passport within{" "}
+        This looks like a new tree, there is no Rooted passport within{" "}
         {DUPLICATE_RADIUS_M} m
         {verdict === "unavailable"
-          ? ". (The open world tree database could not be reached, so only Rooted passports were checked.)"
-          : " and no tree mapped here in OpenStreetMap."}
+          ? ", but we couldn't reach OpenStreetMap to check there too."
+          : " and nothing mapped here in OpenStreetMap."}
       </span>
     </div>
   );

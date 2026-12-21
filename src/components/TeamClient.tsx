@@ -63,7 +63,7 @@ export function TeamClient({
       setFullName("");
       setEmail("");
       setPassword("");
-      setSuccess(`Created ${json.fullName} with ID ${json.adminCode}. Share this ID and password securely.`);
+      setSuccess(`Created ${json.fullName} with ID ${json.adminCode}, make sure you share the ID and password privately.`);
     } finally {
       setSaving(false);
     }
@@ -90,33 +90,30 @@ export function TeamClient({
   return (
     <div className="space-y-6">
       <header>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-forest">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1 text-xs font-semibold text-forest">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           Coordinator only
         </div>
-        <h1 className="mt-2 text-3xl font-extrabold text-forest sm:text-4xl">
-          Team Admin Accounts
+        <h1 className="heading">
+          Team
         </h1>
-        <p className="mt-1 text-sm text-muted">
-          Everyone can register trees and add updates. Only the coordinator can add or deactivate admin accounts.
-        </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <form onSubmit={handleCreate} className="paper-card p-6 space-y-4">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-forest">
-              <UserPlus className="h-5 w-5 text-terracotta" aria-hidden="true" />
+          <form onSubmit={handleCreate} className="panel p-6 space-y-4">
+            <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">
+              <UserPlus className="h-5 w-5 text-alert" aria-hidden="true" />
               Add team member
             </h2>
 
             {error && (
-              <div className="rounded-xl border border-terracotta bg-[#f7e6de] px-3 py-2 text-xs font-bold text-terracotta-dark">
+              <div className="rounded-xl border border-alert bg-alert-soft px-3 py-2 text-xs font-semibold text-alert-dark">
                 {error}
               </div>
             )}
             {success && (
-              <div className="rounded-xl border border-teal/40 bg-mint px-3 py-2 text-xs font-bold text-forest">
+              <div className="rounded-xl border border-forest/40 bg-fill px-3 py-2 text-xs font-semibold text-forest">
                 {success}
               </div>
             )}
@@ -185,7 +182,7 @@ export function TeamClient({
             </div>
 
             <button type="submit" disabled={saving} className="btn-primary w-full py-2.5 text-sm">
-              {saving ? "Creating…" : "Create Admin Account"}
+              {saving ? "Creating…" : "Create account"}
             </button>
           </form>
         </div>
@@ -194,23 +191,23 @@ export function TeamClient({
           {admins.map((a) => (
             <div
               key={a.id}
-              className={`paper-card p-5 flex flex-wrap items-center justify-between gap-4 ${
-                !a.isActive ? "opacity-65 bg-sand/40" : ""
+              className={`panel p-5 flex flex-wrap items-center justify-between gap-4 ${
+                !a.isActive ? "opacity-65 bg-fill" : ""
               }`}
             >
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-forest px-2 py-0.5 font-mono text-xs font-bold text-cream">
+                  <span className="rounded-md bg-forest px-2 py-0.5 font-mono text-xs font-semibold text-white">
                     {a.adminCode}
                   </span>
-                  <span className="font-serif text-lg font-bold text-forest">
+                  <span className="text-lg font-semibold text-ink">
                     {a.fullName}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                       a.isActive
-                        ? "bg-mint text-forest"
-                        : "bg-[#f3dfd8] text-terracotta-dark"
+                        ? "bg-fill text-forest"
+                        : "bg-alert-soft text-alert-dark"
                     }`}
                   >
                     {a.isActive ? "Active" : "Deactivated"}
@@ -227,8 +224,8 @@ export function TeamClient({
                   onClick={() => toggleActive(a)}
                   className={
                     a.isActive
-                      ? "rounded-xl border border-terracotta/50 px-3.5 py-2 text-xs font-bold text-terracotta-dark hover:bg-[#f7e6de]"
-                      : "rounded-xl border border-forest/40 px-3.5 py-2 text-xs font-bold text-forest hover:bg-mint"
+                      ? "rounded-xl border border-alert/50 px-3.5 py-2 text-xs font-semibold text-alert-dark hover:bg-alert-soft"
+                      : "rounded-xl border border-forest/40 px-3.5 py-2 text-xs font-semibold text-forest hover:bg-fill"
                   }
                 >
                   {a.isActive ? "Deactivate" : "Reactivate"}
