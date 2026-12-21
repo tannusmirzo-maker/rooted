@@ -41,48 +41,76 @@ const OVERPASS_ENDPOINTS = [
   "https://overpass.private.coffee/api/interpreter",
 ];
 
-const cache = new Map<string, KnownTree[]>();
+type OverpassElement = { id: number; lat?: number; lon?: number; tags?: Record<string, string> };
 
-async function runOverpass(query: string, signal?: AbortSignal): Promise<KnownTree[]> {
-  const cached = cache.get(query);
-  if (cached) return cached;
+function toKnownTrees(elements: OverpassElement[]): KnownTree[] {
+  return elements
+    .filter((el) => typeof el.lat === "number" && typeof el.lon === "number")
+    .map((el) => ({
+      id: el.id,
+      lat: el.lat as number,
+      lng: el.lon as number,
+      species: el.tags?.["species"] ?? el.tags?.["species:en"] ?? el.tags?.["taxon"] ?? null,
+      genus: el.tags?.["genus"] ?? null,
+      leafType: el.tags?.["leaf_type"] ?? null,
+    }));
+}
 
+/**
+ * Runs an Overpass (OpenStreetMap) query, trying several public mirrors.
+ * Used on the SERVER by /api/public/known-trees, and in the browser as a fallback.
+ */
+export async function runOverpassQuery(query: string, signal?: AbortSignal): Promise<KnownTree[]> {
   let lastError: unknown = null;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Accept: "application/json",
+        },
         body: "data=" + encodeURIComponent(query),
-        signal,
+        signal: signal ?? AbortSignal.timeout(15000),
       });
       if (!res.ok) throw new Error(`Overpass ${res.status}`);
-      const json = (await res.json()) as {
-        elements?: Array<{
-          id: number;
-          lat?: number;
-          lon?: number;
-          tags?: Record<string, string>;
-        }>;
-      };
-      const trees: KnownTree[] = (json.elements ?? [])
-        .filter((el) => typeof el.lat === "number" && typeof el.lon === "number")
-        .map((el) => ({
-          id: el.id,
-          lat: el.lat as number,
-          lng: el.lon as number,
-          species: el.tags?.["species"] ?? el.tags?.["species:en"] ?? el.tags?.["taxon"] ?? null,
-          genus: el.tags?.["genus"] ?? null,
-          leafType: el.tags?.["leaf_type"] ?? null,
-        }));
-      cache.set(query, trees);
-      return trees;
+      const json = (await res.json()) as { elements?: OverpassElement[] };
+      return toKnownTrees(json.elements ?? []);
     } catch (err) {
       if (signal?.aborted) throw err;
       lastError = err;
     }
   }
   throw lastError ?? new Error("Overpass unavailable");
+}
+
+export function boundsQuery(south: number, west: number, north: number, east: number): string {
+  const r = (n: number) => n.toFixed(3);
+  return `[out:json][timeout:20];node["natural"="tree"](${r(south)},${r(west)},${r(north)},${r(east)});out 3000;`;
+}
+
+export function aroundQuery(lat: number, lng: number, radius: number): string {
+  return `[out:json][timeout:15];node(around:${Math.round(radius)},${lat.toFixed(5)},${lng.toFixed(5)})["natural"="tree"];out 50;`;
+}
+
+const clientCache = new Map<string, KnownTree[]>();
+
+/** Browser helper: ask our own server first (it caches), then OpenStreetMap directly. */
+async function loadKnownTrees(params: string, query: string, signal?: AbortSignal): Promise<KnownTree[]> {
+  const cached = clientCache.get(params);
+  if (cached) return cached;
+  let trees: KnownTree[];
+  try {
+    const res = await fetch(`/api/public/known-trees?${params}`, { signal });
+    if (!res.ok) throw new Error(`known-trees ${res.status}`);
+    const json = (await res.json()) as { trees: KnownTree[] };
+    trees = json.trees;
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    trees = await runOverpassQuery(query, signal);
+  }
+  clientCache.set(params, trees);
+  return trees;
 }
 
 /** Known OpenStreetMap trees inside a map rectangle (south, west, north, east). */
@@ -93,9 +121,16 @@ export function fetchKnownTreesInBounds(
   east: number,
   signal?: AbortSignal
 ): Promise<KnownTree[]> {
-  const r = (n: number) => n.toFixed(4);
-  const query = `[out:json][timeout:20];node["natural"="tree"](${r(south)},${r(west)},${r(north)},${r(east)});out 3000;`;
-  return runOverpass(query, signal);
+  // Round outward to 3 decimals (~100 m) so nearby views share one cached request.
+  const s3 = Math.floor(south * 1000) / 1000;
+  const w3 = Math.floor(west * 1000) / 1000;
+  const n3 = Math.ceil(north * 1000) / 1000;
+  const e3 = Math.ceil(east * 1000) / 1000;
+  return loadKnownTrees(
+    `s=${s3}&w=${w3}&n=${n3}&e=${e3}`,
+    boundsQuery(s3, w3, n3, e3),
+    signal
+  );
 }
 
 /** Known OpenStreetMap trees within `radius` meters of a point. */
@@ -105,8 +140,11 @@ export function fetchKnownTreesAround(
   radius: number,
   signal?: AbortSignal
 ): Promise<KnownTree[]> {
-  const query = `[out:json][timeout:15];node(around:${Math.round(radius)},${lat.toFixed(6)},${lng.toFixed(6)})["natural"="tree"];out 50;`;
-  return runOverpass(query, signal);
+  return loadKnownTrees(
+    `lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&r=${Math.round(radius)}`,
+    aroundQuery(lat, lng, radius),
+    signal
+  );
 }
 
 export function describeKnownTree(t: KnownTree): string {
